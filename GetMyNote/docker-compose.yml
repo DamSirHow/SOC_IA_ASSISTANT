@@ -1,0 +1,49 @@
+version: "3.8"
+
+networks:
+  getmynote_net:
+
+services:
+
+  firewall:
+    build: ./fw
+    container_name: fw
+    cap_add:
+      - NET_ADMIN
+    command: ["sh", "-c", "sleep infinity"]
+    networks:
+      - getmynote_net
+
+  server:
+    build: ./server
+    container_name: getmynote-server
+    networks:
+      - getmynote_net
+    ports:
+      - "8080:5000"
+    stdin_open: true
+    tty: true
+
+  pc1:
+    build: ./pc
+    container_name: pc1
+    networks:
+      - getmynote_net
+    stdin_open: true
+    tty: true
+
+  pc2:
+    build: ./pc
+    container_name: pc2
+    networks:
+      - getmynote_net
+    stdin_open: true
+    tty: true
+
+  pc3:
+    build: ./pc
+    container_name: pc3
+    networks:
+      - getmynote_net
+    stdin_open: true
+    tty: true
