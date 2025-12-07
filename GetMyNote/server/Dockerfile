@@ -18,10 +18,15 @@ RUN useradd -ms /bin/bash user && echo "user:user" | chpasswd && adduser user su
 
 # Copier le code de GetMyNote
 WORKDIR /home/user/app
-COPY app.py /home/user/app/
+COPY --chown=user:user . /home/user/app/
 
-# Installer Flask
-RUN pip3 install flask
+# Créer les fichiers JSON vides s'ils n'existent pas et assurer les permissions
+RUN touch files.json users.json && \
+    mkdir -p uploads && \
+    chown -R user:user files.json users.json uploads
+
+# Installer les dépendances
+RUN pip3 install -r requirements.txt
 
 # Passer à l'utilisateur normal
 USER user

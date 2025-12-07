@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - GetMyNote</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .action-btn { padding: 5px 10px; text-decoration: none; border-radius: 4px; font-size: 0.9em; }
+        .approve { background-color: #28a745; color: white; }
+        .delete { background-color: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Administration</h1>
+            <a href="/" class="btn-logout">Retour à l'accueil</a>
+        </header>
+
+        <h2>Gestion des utilisateurs</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Utilisateur</th>
+                    <th>Rôle</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.role }}</td>
+                    <td>
+                        {% if user.approved %}
+                            <span style="color: green;">Actif</span>
+                        {% else %}
+                            <span style="color: orange;">En attente</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if not user.approved %}
+                            <a href="/admin/approve/{{ user.username }}" class="action-btn approve">Valider</a>
+                        {% endif %}
+                        {% if user.username != 'admin' %}
+                            <a href="/admin/delete/{{ user.username }}" class="action-btn delete" onclick="return confirm('Êtes-vous sûr ?')">Supprimer</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

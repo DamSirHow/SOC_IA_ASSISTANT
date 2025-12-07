@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - Transfert de Fichiers</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Connexion</h1>
+        <form action="/login" method="POST">
+            <input type="text" name="username" placeholder="Pseudo" required>
+            <input type="password" name="password" placeholder="Mot de passe" required>
+            <button type="submit">Se connecter</button>
+        </form>
+        <div id="errorMessage" style="margin-top: 15px;">
+            <!-- Error messages will be displayed here -->
+        </div>
+        <p style="margin-top: 20px;">
+            Pas encore de compte ? <a href="register.html">Inscrivez-vous ici</a>.
+        </p>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const error = urlParams.get('error');
+            const success = urlParams.get('success');
+            const errorMessageDiv = document.getElementById('errorMessage');
+
+            if (error) {
+                errorMessageDiv.textContent = error;
+                errorMessageDiv.style.color = 'red';
+            } else if (success) {
+                errorMessageDiv.textContent = success;
+                errorMessageDiv.style.color = 'green';
+            }
+        });
+    </script>
+</body>
+</html>
