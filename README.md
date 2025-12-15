@@ -1,6 +1,7 @@
 # Sample GitLab Project
 
 cd GetMyNote
+
 docker compose up --build
 
 Website accessible to the IP displayed.
