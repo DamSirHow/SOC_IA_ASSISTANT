@@ -15,4 +15,7 @@ RUN apt-get update && apt-get install -y \
 RUN useradd -ms /bin/bash user && echo "user:user" | chpasswd && adduser user sudo
 
 USER user
-CMD ["bash"]
+
+# Afficher l'adresse IP et lancer bash
+CMD echo "Votre IP:" && hostname -I && bash
+
