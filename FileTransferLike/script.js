@@ -5,6 +5,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const downloadLinkContainer = document.getElementById('downloadLinkContainer');
     const downloadLink = document.getElementById('downloadLink');
     const copyButton = document.getElementById('copyButton');
+    const fileItems = document.getElementById('fileItems');
+    const emptyState = document.getElementById('emptyState');
 
     uploadForm.addEventListener('submit', async (e) => {
         e.preventDefault(); // Empêche le rechargement de la page
@@ -35,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 downloadLink.href = fullDownloadUrl;
                 downloadLink.textContent = fullDownloadUrl;
                 downloadLinkContainer.style.display = 'block';
+                await refreshFileList();
             } else {
                 statusMessage.textContent = 'Erreur lors du téléchargement : ' + (data.message || 'Une erreur inconnue est survenue.');
             }
@@ -53,4 +56,41 @@ document.addEventListener('DOMContentLoaded', () => {
             alert('Impossible de copier le lien. Veuillez le copier manuellement.');
         });
     });
+
+    async function refreshFileList() {
+        try {
+            const res = await fetch('/files');
+            const data = await res.json();
+
+            // Reset list
+            fileItems.innerHTML = '';
+
+            if (!data.success || !data.files || data.files.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            data.files.forEach(file => {
+                const li = document.createElement('li');
+                const link = document.createElement('a');
+                link.href = file.download_url;
+                link.target = '_blank';
+                link.textContent = file.filename;
+
+                const meta = document.createElement('span');
+                meta.className = 'file-meta';
+                meta.textContent = file.upload_date ? ` (uploadé le ${file.upload_date})` : '';
+
+                li.appendChild(link);
+                li.appendChild(meta);
+                fileItems.appendChild(li);
+            });
+        } catch (err) {
+            console.error('Erreur lors du chargement des fichiers:', err);
+        }
+    }
+
+    // Charger la liste au démarrage
+    refreshFileList();
 });

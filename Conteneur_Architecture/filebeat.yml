@@ -1,0 +1,43 @@
+filebeat.inputs:
+- type: log
+  enabled: true
+  paths:
+    - /var/log/app/*.log
+    - /var/log/syslog
+    - /var/log/auth.log
+  fields:
+    source: "file"
+    environment: "soc-lab"
+
+- type: docker
+  enabled: true
+  containers:
+    ids:
+      - "*"
+  fields:
+    source: "docker"
+
+filebeat.config.modules:
+  path: ${path.config}/modules.d/*.yml
+  reload.enabled: false
+
+processors:
+  - add_kubernetes_metadata: ~
+  - add_docker_metadata: ~
+  - add_host_metadata: ~
+
+output.elasticsearch:
+  hosts: ["elasticsearch:9200"]
+
+setup.template:
+  name: "filebeat"
+  pattern: "filebeat-*"
+  enabled: true
+
+logging.level: info
+logging.to_files: true
+logging.files:
+  path: /var/log/filebeat
+  name: filebeat
+  keepfiles: 7
+  permissions: 0644

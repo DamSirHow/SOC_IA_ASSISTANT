@@ -11,25 +11,31 @@ RUN apt-get update && apt-get install -y \
     iproute2 \
     net-tools \
     sudo \
+    nmap \
+    tcpdump \
     && rm -rf /var/lib/apt/lists/*
 
 # Créer un utilisateur normal
 RUN useradd -ms /bin/bash user && echo "user:user" | chpasswd && adduser user sudo
 
-# Copier le code de GetMyNote
+# Copier l'application vulnérable FileTransferLike
 WORKDIR /home/user/app
-COPY --chown=user:user . /home/user/app/
+COPY --chown=user:user FileTransferLike /home/user/app/
 
-# Créer les fichiers JSON vides s'ils n'existent pas et assurer les permissions
-RUN touch files.json users.json && \
+# Créer les fichiers nécessaires s'ils n'existent pas et assurer les permissions
+RUN touch app.db users.json && \
     mkdir -p uploads && \
-    chown -R user:user files.json users.json uploads
+    chown -R user:user . && \
+    chmod 755 /home/user/app
 
 # Installer les dépendances
-RUN pip3 install -r requirements.txt
+RUN pip3 install --no-cache-dir -r requirements.txt
 
 # Passer à l'utilisateur normal
 USER user
+
+# Exposer le port de l'application
+EXPOSE 8000
 
 # Lancer Flask en arrière-plan et garder bash interactif
 CMD ["sh", "-c", "python3 /home/user/app/app.py & bash"]

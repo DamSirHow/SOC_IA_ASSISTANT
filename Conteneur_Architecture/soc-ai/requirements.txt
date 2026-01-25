@@ -1,0 +1,4 @@
+elasticsearch==7.17.9
+requests==2.31.0
+pandas==1.5.3
+scikit-learn==1.2.2

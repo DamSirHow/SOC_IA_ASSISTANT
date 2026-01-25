@@ -1,0 +1,140 @@
+version: "3.8"
+
+services:
+
+  # ===== INFRASTRUCTURE RESEAU =====
+  firewall:
+    build: ./fw
+    container_name: fw
+    cap_add:
+      - NET_ADMIN
+    network_mode: host
+    stdin_open: true
+    tty: true
+
+  server:
+    build:
+      context: ..
+      dockerfile: Conteneur_Architecture/server/Dockerfile
+    container_name: getmynote-server
+    network_mode: host
+    stdin_open: true
+    tty: true
+    environment:
+      - FLASK_ENV=development
+      - LOG_LEVEL=DEBUG
+      - ENABLE_JSON_LOGGING=true
+    volumes:
+      - ./logs:/var/log/app
+
+  pc1:
+    build: ./pc
+    container_name: pc1
+    network_mode: host
+    stdin_open: true
+    tty: true
+
+  pc2:
+    build: ./pc
+    container_name: pc2
+    network_mode: host
+    stdin_open: true
+    tty: true
+
+  pc3:
+    build: ./pc
+    container_name: pc3
+    network_mode: host
+    stdin_open: true
+    tty: true
+
+  # ===== STACK DE LOGGING (SOC) =====
+  # Elasticsearch - Base de données pour les logs
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.14.0
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - xpack.security.enabled=false
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    networks:
+      - logging_net
+    healthcheck:
+      test: curl -s http://localhost:9200 >/dev/null || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Kibana - Dashboard/Interface pour visualiser les logs
+  kibana:
+    image: docker.elastic.co/kibana/kibana:7.14.0
+    container_name: kibana
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    depends_on:
+      - elasticsearch
+    networks:
+      - logging_net
+    healthcheck:
+      test: curl -s http://localhost:5601/api/status >/dev/null || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Filebeat - Collecte les logs du serveur
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:7.14.0
+    container_name: filebeat
+    user: root
+    volumes:
+      - ./filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - ./logs:/var/log/app:ro
+      - /var/log:/hostlog:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - strict.perms=false
+    command: filebeat -e -strict.perms=false
+    depends_on:
+      - elasticsearch
+    networks:
+      - logging_net
+
+  # Auditbeat - Monitore les événements système (équivalent Sysmon Linux)
+  # DISABLED: Auditbeat configuration issues - not critical for POC
+  # auditbeat:
+  #   image: docker.elastic.co/beats/auditbeat:7.14.0
+  #   container_name: auditbeat
+  #   user: root
+  #   cap_add:
+  #     - AUDIT_CONTROL
+  #     - AUDIT_READ
+  #   volumes:
+  #     - ./auditbeat.yml:/usr/share/auditbeat/auditbeat.yml:ro
+  #     - /var/run/docker.sock:/var/run/docker.sock:ro
+  #   command: auditbeat -e -strict.perms=false
+  #   depends_on:
+  #     - elasticsearch
+  #   networks:
+  #     - logging_net
+
+  # SOC AI Assistant - Analyse les logs
+  soc-ai:
+    image: python:3.11-slim
+    container_name: soc-ai-assistant
+    network_mode: host
+    volumes:
+      - ./logs:/app/logs:ro
+      - ./soc-ai:/app/soc-ai
+    working_dir: /app
+    command: ["sh", "-c", "pip install -q -r /app/soc-ai/requirements.txt && python /app/soc-ai/soc_analyzer.py"]
+    stdin_open: true
+    tty: true
+
+networks:
+  logging_net:
+    driver: bridge

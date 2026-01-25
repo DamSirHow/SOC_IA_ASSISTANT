@@ -1,0 +1,54 @@
+services:
+
+  firewall:
+    build: ./fw
+    container_name: fw
+    cap_add:
+      - NET_ADMIN
+    network_mode: host
+
+  server:
+    build:
+      context: ..
+      dockerfile: Conteneur_Architecture/server/Dockerfile
+    container_name: getmynote-server
+    network_mode: host
+    ports:
+      - "8080:8000"
+    stdin_open: true
+    tty: true
+    environment:
+      - FLASK_ENV=development
+      - LOG_LEVEL=DEBUG
+
+  pc1:
+    build: ./pc
+    container_name: pc1
+    network_mode: host
+    stdin_open: true
+    tty: true
+
+  pc2:
+    build: ./pc
+    container_name: pc2
+    network_mode: host
+    stdin_open: true
+    tty: true
+
+  pc3:
+    build: ./pc
+    container_name: pc3
+    network_mode: host
+    stdin_open: true
+    tty: true
+
+  # SOC AI Assistant - Pour analyser les vulnérabilités et logs
+  soc-ai:
+    image: python:3.11-slim
+    container_name: soc-ai-assistant
+    network_mode: host
+    working_dir: /app
+    command: ["sh", "-c", "pip install flask requests pandas scikit-learn && sleep infinity"]
+    stdin_open: true
+    tty: true
+
