@@ -17,6 +17,8 @@ services:
       - "8080:8000"
     stdin_open: true
     tty: true
+    volumes:
+      - ./logs:/home/user/app/logs
     environment:
       - FLASK_ENV=development
       - LOG_LEVEL=DEBUG

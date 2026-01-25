@@ -22,11 +22,12 @@ RUN useradd -ms /bin/bash user && echo "user:user" | chpasswd && adduser user su
 WORKDIR /home/user/app
 COPY --chown=user:user FileTransferLike /home/user/app/
 
-# Créer les fichiers nécessaires s'ils n'existent pas et assurer les permissions
+# Créer les fichiers et répertoires nécessaires avec les bonnes permissions
 RUN touch app.db users.json && \
-    mkdir -p uploads && \
+    mkdir -p uploads logs && \
     chown -R user:user . && \
-    chmod 755 /home/user/app
+    chmod 755 /home/user/app && \
+    chmod 777 /home/user/app/logs
 
 # Installer les dépendances
 RUN pip3 install --no-cache-dir -r requirements.txt

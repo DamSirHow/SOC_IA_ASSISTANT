@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import requests
@@ -14,6 +15,7 @@ app.secret_key = 'super_secret_key_123'  # Should use os.urandom(24) or secure r
 
 # Initialize Security Logger
 security_logger = SecurityEventLogger()
+security_logger.init_app(app)
 
 # --- Configuration ---
 UPLOAD_FOLDER = 'uploads'
@@ -50,6 +52,22 @@ def init_db():
             is_private INTEGER DEFAULT 1
         )
     ''')
+    
+    # Créer les utilisateurs par défaut SEULEMENT s'ils n'existent pas
+    cursor.execute("SELECT COUNT(*) FROM users_db WHERE username = ?", ('admin',))
+    if cursor.fetchone()[0] == 0:
+        cursor.execute(
+            "INSERT INTO users_db (username, password, role, api_key) VALUES (?, ?, ?, ?)",
+            ('admin', 'admin', 'admin', 'api_key_secret_123')
+        )
+    
+    cursor.execute("SELECT COUNT(*) FROM users_db WHERE username = ?", ('user1',))
+    if cursor.fetchone()[0] == 0:
+        cursor.execute(
+            "INSERT INTO users_db (username, password, role, api_key) VALUES (?, ?, ?, ?)",
+            ('user1', 'password123', 'user', 'api_key_user_456')
+        )
+    
     conn.commit()
     conn.close()
 
@@ -82,52 +100,47 @@ def login():
         username = request.form['username']
         password = request.form['password']
         
-        # Détection SQLi basique
-        if "'" in username or "'" in password or "--" in username or "--" in password:
+        # VULNERABILITY 4: SQL Injection in login
+        query = f"SELECT * FROM users_db WHERE username = '{username}' AND password = '{password}'"
+        
+        # Détection SQL Injection
+        sql_injection_indicators = ["'", '"', '--', '/*', '*/', 'UNION', 'OR', 'AND', ';']
+        if any(indicator in username or indicator in password for indicator in sql_injection_indicators):
             security_logger.log_sql_injection_attempt(
-                endpoint="/login",
-                payload=username,
-                ip_address=request.remote_addr,
-                user_agent=request.headers.get('User-Agent', '')
+                endpoint='/login',
+                payload=f"username={username}, password={password}",
+                ip=request.remote_addr,
+                user_agent=request.headers.get('User-Agent')
             )
         
-        # VULNERABILITY 3: SQL Injection - Direct string concatenation
-        conn = sqlite3.connect(DATABASE_FILE)
-        cursor = conn.cursor()
-        query = f"SELECT * FROM users_db WHERE username = '{username}' AND password = '{password}'"
         try:
+            conn = sqlite3.connect(DATABASE_FILE)
+            cursor = conn.cursor()
+            # Direct string interpolation - vulnerable to SQL injection!
             cursor.execute(query)
             user = cursor.fetchone()
             conn.close()
             
             if user:
                 session['username'] = username
-                session['role'] = user[3] if len(user) > 3 else 'user'
+                session['role'] = user[3]  # Get role from database
                 security_logger.log_authentication_success(
                     username=username,
-                    ip_address=request.remote_addr,
-                    user_agent=request.headers.get('User-Agent', '')
+                    ip=request.remote_addr,
+                    user_agent=request.headers.get('User-Agent')
                 )
                 return redirect('/')
-            else:
-                security_logger.log_authentication_failure(
-                    username=username,
-                    ip_address=request.remote_addr,
-                    reason="Invalid credentials"
-                )
         except Exception as e:
             security_logger.log_sql_injection_attempt(
-                endpoint="/login",
+                endpoint='/login',
                 payload=f"username={username}, password={password}",
-                ip_address=request.remote_addr,
-                user_agent=request.headers.get('User-Agent', ''),
+                ip=request.remote_addr,
+                user_agent=request.headers.get('User-Agent'),
                 error=str(e)
             )
-            # VULNERABILITY 4: Information Disclosure - Detailed error messages
-            return f"<h1>Database Error</h1><pre>{str(e)}</pre><p>Query: {query}</p>"
-            
-        return redirect('/login?error=Pseudo ou mot de passe incorrect.')
-            
+        
+        return 'Invalid credentials'
+    
     return send_from_directory('.', 'login.html')
 
 @app.route('/register', methods=['GET', 'POST'])
@@ -136,118 +149,80 @@ def register():
         username = request.form['username']
         password = request.form['password']
         
-        if not username or not password:
-            return redirect('/register?error=Tous les champs sont requis.')
-
-        # VULNERABILITY 5: Weak password policy (no checks)
-        # VULNERABILITY 6: Storing passwords in plaintext in DB
-        conn = sqlite3.connect(DATABASE_FILE)
-        cursor = conn.cursor()
-        try:
-            cursor.execute("INSERT INTO users_db (username, password, role) VALUES (?, ?, ?)",
-                          (username, password, 'user'))  # Password NOT hashed!
-            conn.commit()
-            conn.close()
-            return redirect('/login?success=Inscription réussie.')
-        except sqlite3.IntegrityError:
-            conn.close()
-            return redirect('/register?error=Ce pseudo est déjà pris.')
+        # VULNERABILITY 5: Weak password hashing and storage
+        users = get_users()
+        if any(user['username'] == username for user in users):
+            return 'User already exists'
         
+        users.append({'username': username, 'password': password})  # Stored in plaintext!
+        save_users(users)
+        
+        return redirect('/login')
+    
     return send_from_directory('.', 'register.html')
 
+# VULNERABILITY 6: Missing logout endpoint
 @app.route('/logout')
 def logout():
-    session.pop('username', None)
+    session.clear()
     return redirect('/login')
 
-@app.route('/upload', methods=['POST'])
-def upload_file():
+# VULNERABILITY 7: Session fixation
+@app.route('/share/<username>')
+def share_content(username):
+    # Session not invalidated, user session can be used for anyone
+    session['username'] = username
+    return 'You are now logged as ' + username
+
+# VULNERABILITY 8: No CSRF protection
+@app.route('/transfer', methods=['POST'])
+def transfer_files():
+    """Transfer files to another user"""
     if 'username' not in session:
-        return jsonify({'success': False, 'message': 'Accès non autorisé.'}), 401
+        return 'Not authenticated'
+    
+    recipient = request.form.get('recipient')
+    files = request.form.get('files')
+    # ... transfer logic ... 
+    return f'Files transferred to {recipient}'
 
-    if 'file' not in request.files:
-        return jsonify({'success': False, 'message': 'Aucun fichier dans la requête.'})
-
-    file = request.files['file']
-    if file.filename == '':
-        return jsonify({'success': False, 'message': 'Aucun fichier sélectionné.'})
-
-    if file:
-        # VULNERABILITY 7: Path Traversal - Using user-supplied filename without proper validation
-        # secure_filename is bypassed by using request parameter
-        if 'custom_filename' in request.form:
-            filename = request.form['custom_filename']  # Dangerous!
-        else:
-            filename = file.filename  # Also dangerous without secure_filename
-        
-        # VULNERABILITY 8: No file type validation - can upload .php, .exe, .sh, etc.
-        file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-        file.save(file_path)
-        
-        # Save metadata
-        conn = sqlite3.connect(DATABASE_FILE)
-        cursor = conn.cursor()
-        cursor.execute("INSERT INTO files_metadata (filename, owner, upload_date, is_private) VALUES (?, ?, datetime('now'), 1)",
-                      (filename, session['username']))
-        conn.commit()
-        conn.close()
-        
-        return jsonify({'success': True, 'filePath': file_path})
-
-@app.route('/files', methods=['GET'])
-def list_files():
-    """Liste les fichiers de l'utilisateur courant avec leurs liens de téléchargement."""
-    if 'username' not in session:
-        return jsonify({'success': False, 'message': 'Accès non autorisé.'}), 401
-
-    conn = sqlite3.connect(DATABASE_FILE)
-    cursor = conn.cursor()
-    cursor.execute(
-        "SELECT id, filename, upload_date FROM files_metadata WHERE owner = ? ORDER BY upload_date DESC",
-        (session['username'],)
-    )
-    rows = cursor.fetchall()
-    conn.close()
-
-    files = []
-    for row in rows:
-        file_id, filename, upload_date = row
-        files.append({
-            'id': file_id,
-            'filename': filename,
-            'upload_date': upload_date,
-            'download_url': f"/uploads/{filename}"
-        })
-
-    return jsonify({'success': True, 'files': files})
-
-# This route is needed to serve the uploaded files
-@app.route('/uploads/<filename>')
-def uploaded_file(filename):
-    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
-
-# VULNERABILITY 9: Insecure Direct Object Reference (IDOR)
+# VULNERABILITY 9: Insecure object references
 @app.route('/file/<file_id>')
 def get_file(file_id):
-    """Access any file by ID without ownership check."""
+    """Get a file - no ownership check!"""
     conn = sqlite3.connect(DATABASE_FILE)
     cursor = conn.cursor()
-    cursor.execute(f"SELECT filename FROM files_metadata WHERE id = {file_id}")  # Also SQL injection!
-    result = cursor.fetchone()
+    cursor.execute("SELECT filename, owner FROM files_metadata WHERE id = ?", (file_id,))
+    file_info = cursor.fetchone()
     conn.close()
     
-    if result:
-        return send_from_directory(app.config['UPLOAD_FOLDER'], result[0])
-    return "File not found", 404
+    if file_info:
+        # Log IDOR attempt if accessing someone else's file
+        if 'username' in session and file_info[1] != session['username']:
+            security_logger.log_idor_attempt(
+                endpoint='/file/<id>',
+                resource_id=file_id,
+                ip=request.remote_addr
+            )
+        return f"File: {file_info[0]}"
+    return 'File not found'
 
 # VULNERABILITY 10: Command Injection
 @app.route('/ping', methods=['GET'])
 def ping():
     """Ping a host - Vulnerable to command injection."""
     host = request.args.get('host', 'localhost')
+    
+    # Détection Command Injection
+    if any(char in host for char in [';', '&', '|', '`', '$', '(', ')']):
+        security_logger.log_command_injection_attempt(
+            command=host,
+            ip=request.remote_addr
+        )
+    
     # DANGEROUS: Direct use of user input in shell command
     try:
-        result = subprocess.check_output(f'ping -c 3 {host}', shell=True, stderr=subprocess.STDOUT, timeout=10)
+        result = subprocess.check_output(f'ping -c 1 {host}', shell=True, stderr=subprocess.STDOUT, timeout=2)
         return f"<pre>{result.decode()}</pre>"
     except Exception as e:
         return f"<pre>Error: {str(e)}</pre>"
@@ -257,6 +232,14 @@ def ping():
 def fetch_url():
     """Fetch content from a URL - Vulnerable to SSRF."""
     url = request.args.get('url', '')
+    
+    # Détection SSRF - accès aux ressources internes
+    if url and any(pattern in url.lower() for pattern in ['localhost', '127.0.0.1', '192.168', '10.0', 'file://', '/debug']):
+        security_logger.log_ssrf_attempt(
+            url=url,
+            ip=request.remote_addr
+        )
+    
     if url:
         try:
             # No validation of URL - can access internal network!
@@ -271,6 +254,16 @@ def fetch_url():
 def search():
     """Search files - Vulnerable to Reflected XSS."""
     query = request.args.get('q', '')
+    
+    # Détection XSS
+    xss_patterns = [r'<script', r'javascript:', r'onerror\s*=', r'onload\s*=', r'<iframe', r'<svg', r'<img']
+    if any(re.search(pattern, query, re.IGNORECASE) for pattern in xss_patterns):
+        security_logger.log_xss_attempt(
+            endpoint='/search',
+            payload=query,
+            ip=request.remote_addr
+        )
+    
     # DANGEROUS: Directly rendering user input without escaping
     return render_template_string(f"""
     <html>
@@ -287,6 +280,12 @@ def search():
 @app.route('/debug/users')
 def debug_users():
     """Expose all users - No authentication required!"""
+    security_logger.log_info_disclosure(
+        endpoint='/debug/users',
+        info_type='user_list',
+        ip=request.remote_addr
+    )
+    
     conn = sqlite3.connect(DATABASE_FILE)
     cursor = conn.cursor()
     cursor.execute("SELECT id, username, password, role, api_key FROM users_db")
@@ -301,6 +300,13 @@ def admin_panel():
     if 'username' not in session:
         return redirect('/login')
     
+    # Log access to admin panel
+    security_logger.log_info_disclosure(
+        endpoint='/admin',
+        info_type='admin_access',
+        ip=request.remote_addr
+    )
+    
     # No check if user is actually admin!
     return f"""
     <html>
@@ -313,7 +319,7 @@ def admin_panel():
     </html>
     """
 
-# VULNERABILITY 15: Mass Assignment
+# VULNERABILITY 15: Mass Assignment / Privilege Escalation
 @app.route('/profile/update', methods=['POST'])
 def update_profile():
     """Update user profile - vulnerable to privilege escalation."""
@@ -323,18 +329,67 @@ def update_profile():
     username = session['username']
     data = request.get_json()
     
+    # Check if attempting to escalate privileges
+    if 'role' in data and data['role'] != 'user':
+        security_logger.log_privilege_escalation_attempt(
+            attempted_role=data['role'],
+            username=username,
+            ip=request.remote_addr
+        )
+    
     # DANGEROUS: Allowing update of ANY field including 'role'!
     conn = sqlite3.connect(DATABASE_FILE)
     cursor = conn.cursor()
     
     for key, value in data.items():
         query = f"UPDATE users_db SET {key} = '{value}' WHERE username = '{username}'"
-        cursor.execute(query)  # Also SQL injection!
+        try:
+            cursor.execute(query)  # Also SQL injection!
+        except Exception as e:
+            pass
     
     conn.commit()
     conn.close()
     return jsonify({'success': True})
+
+# VULNERABILITY 16: Path Traversal
+@app.route('/upload', methods=['GET', 'POST'])
+def upload_file():
+    """Upload a file with path traversal vulnerability"""
+    if request.method == 'POST':
+        custom_filename = request.form.get('custom_filename', '')
+        
+        # Check for path traversal
+        if '..' in custom_filename or '/' in custom_filename or '\\' in custom_filename:
+            security_logger.log_path_traversal_attempt(
+                path=custom_filename,
+                endpoint='/upload',
+                ip=request.remote_addr
+            )
+        
+        # VULNERABLE: No sanitization of filename
+        file = request.files.get('file')
+        if file:
+            filepath = os.path.join(app.config['UPLOAD_FOLDER'], custom_filename or file.filename)
+            try:
+                file.save(filepath)
+                return f"File uploaded to {filepath}"
+            except Exception as e:
+                return f"Upload failed: {str(e)}"
     
+    return '''
+    <html>
+    <body>
+        <h2>Upload a file</h2>
+        <form method="POST" enctype="multipart/form-data">
+            <input type="file" name="file" required>
+            <input type="text" name="custom_filename" placeholder="Custom filename (optional)">
+            <button type="submit">Upload</button>
+        </form>
+    </body>
+    </html>
+    '''
+
 # Serve other static files like CSS and JS
 @app.route('/<path:filename>')
 def static_files(filename):
