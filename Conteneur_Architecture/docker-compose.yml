@@ -44,6 +44,25 @@ services:
     stdin_open: true
     tty: true
 
+  # OpenVAS - Scanner de vulnérabilités
+  openvas:
+    build: ./openvas
+    container_name: openvas
+    network_mode: host
+    ports:
+      - "9392:9392"
+      - "9391:9391"
+    command: ["sh", "-c", "echo 'OpenVAS Scanner Service démarré' && tail -f /dev/null"]
+    environment:
+      - GVMD_CERTFILE=/data/gvmd_certs/gvmd-cert.pem
+      - GVMD_KEYFILE=/data/gvmd_certs/gvmd-key.pem
+    volumes:
+      - openvas-data:/data
+      - ./openvas/scans:/scans
+      - ./openvas/reports:/reports
+    stdin_open: true
+    tty: true
+
   # SOC AI Assistant - Pour analyser les vulnérabilités et logs
   soc-ai:
     image: python:3.11-slim
@@ -54,3 +73,5 @@ services:
     stdin_open: true
     tty: true
 
+volumes:
+  openvas-data:

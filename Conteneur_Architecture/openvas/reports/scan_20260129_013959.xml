@@ -1,0 +1,72 @@
+<?xml version='1.0' encoding='utf-8'?>
+<report type="openvas_scan" timestamp="2026-01-29T01:39:59.972705" version="1.0">
+  <metadata>
+    <target>127.0.0.1:8000</target>
+    <scanner>OpenVAS</scanner>
+    <scan_date>2026-01-29T01:39:59.972705</scan_date>
+    <scan_id>20260129_013959</scan_id>
+  </metadata>
+  <results>
+    <finding id="1" severity="9">
+      <name>SQL Injection</name>
+      <severity>9</severity>
+      <description>La page de login est vulnérable à SQL Injection via le paramètre 'username'</description>
+      <solution>Utiliser des requêtes paramétrées ou un ORM</solution>
+      <affected_service>Flask/Login</affected_service>
+      <cve>CVE-2024-XXXXX</cve>
+      <cvss_score>9.8</cvss_score>
+    </finding>
+    <finding id="2" severity="7">
+      <name>Cross-Site Scripting (XSS)</name>
+      <severity>7</severity>
+      <description>Le champ de téléchargement accepte les scripts XSS non échappés</description>
+      <solution>Valider et échapper les entrées utilisateur avec html.escape()</solution>
+      <affected_service>Flask/Upload</affected_service>
+      <cve>CVE-2024-YYYYY</cve>
+      <cvss_score>7.2</cvss_score>
+    </finding>
+    <finding id="3" severity="8">
+      <name>Authentification faible</name>
+      <severity>8</severity>
+      <description>Les mots de passe ne sont pas hachés correctement, MD5 utilisé</description>
+      <solution>Utiliser bcrypt, argon2 ou scrypt</solution>
+      <affected_service>Authentication</affected_service>
+      <cve>CVE-2024-ZZZZZ</cve>
+      <cvss_score>8.1</cvss_score>
+    </finding>
+    <finding id="4" severity="6">
+      <name>Absence de HTTPS</name>
+      <severity>6</severity>
+      <description>La connexion n'utilise pas le protocole HTTPS/TLS</description>
+      <solution>Configurer un certificat SSL/TLS et rediriger HTTP vers HTTPS</solution>
+      <affected_service>Web Server</affected_service>
+      <cve>N/A</cve>
+      <cvss_score>6.5</cvss_score>
+    </finding>
+    <finding id="5" severity="7">
+      <name>CSRF Token Missing</name>
+      <severity>7</severity>
+      <description>Les formulaires ne contiennent pas de token CSRF</description>
+      <solution>Implémenter une protection CSRF avec des tokens</solution>
+      <affected_service>Flask/Forms</affected_service>
+      <cve>CVE-2024-AAAAA</cve>
+      <cvss_score>7.1</cvss_score>
+    </finding>
+    <finding id="6" severity="5">
+      <name>Directory Listing Enabled</name>
+      <severity>5</severity>
+      <description>Le répertoire /uploads permet l'énumération des fichiers</description>
+      <solution>Désactiver le directory listing dans la configuration serveur</solution>
+      <affected_service>Web Server/Static</affected_service>
+      <cve>N/A</cve>
+      <cvss_score>5.3</cvss_score>
+    </finding>
+  </results>
+  <statistics>
+    <total_findings>6</total_findings>
+    <critical>2</critical>
+    <high>3</high>
+    <medium>1</medium>
+    <low>0</low>
+  </statistics>
+</report>

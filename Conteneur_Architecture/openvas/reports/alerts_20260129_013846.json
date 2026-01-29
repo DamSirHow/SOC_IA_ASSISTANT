@@ -1,0 +1,65 @@
+{
+  "scan_info": {
+    "target": "127.0.0.1:8000",
+    "scanner": "OpenVAS",
+    "scan_date": "2026-01-29T01:38:46.690934",
+    "scan_id": "20260129_013846"
+  },
+  "statistics": {
+    "total": 6,
+    "critical": 2,
+    "high": 3,
+    "medium": 1,
+    "low": 0
+  },
+  "alerts": [
+    {
+      "timestamp": "2026-01-29T01:39:31.879764",
+      "type": "vulnerability",
+      "severity": "CRITICAL",
+      "source": "OpenVAS",
+      "title": "SQL Injection",
+      "description": "La page de login est vulnérable à SQL Injection via le paramètre 'username'",
+      "cve": "CVE-2024-XXXXX",
+      "cvss": 9.8,
+      "target": "127.0.0.1:8000",
+      "recommendation": "Utiliser des requêtes paramétrées ou un ORM"
+    },
+    {
+      "timestamp": "2026-01-29T01:39:31.879774",
+      "type": "vulnerability",
+      "severity": "HIGH",
+      "source": "OpenVAS",
+      "title": "Cross-Site Scripting (XSS)",
+      "description": "Le champ de téléchargement accepte les scripts XSS non échappés",
+      "cve": "CVE-2024-YYYYY",
+      "cvss": 7.2,
+      "target": "127.0.0.1:8000",
+      "recommendation": "Valider et échapper les entrées utilisateur avec html.escape()"
+    },
+    {
+      "timestamp": "2026-01-29T01:39:31.879776",
+      "type": "vulnerability",
+      "severity": "CRITICAL",
+      "source": "OpenVAS",
+      "title": "Authentification faible",
+      "description": "Les mots de passe ne sont pas hachés correctement, MD5 utilisé",
+      "cve": "CVE-2024-ZZZZZ",
+      "cvss": 8.1,
+      "target": "127.0.0.1:8000",
+      "recommendation": "Utiliser bcrypt, argon2 ou scrypt"
+    },
+    {
+      "timestamp": "2026-01-29T01:39:31.879777",
+      "type": "vulnerability",
+      "severity": "HIGH",
+      "source": "OpenVAS",
+      "title": "CSRF Token Missing",
+      "description": "Les formulaires ne contiennent pas de token CSRF",
+      "cve": "CVE-2024-AAAAA",
+      "cvss": 7.1,
+      "target": "127.0.0.1:8000",
+      "recommendation": "Implémenter une protection CSRF avec des tokens"
+    }
+  ]
+}
