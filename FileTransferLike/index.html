@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transfert de Fichiers Simple</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- The user info and logout button could be added here dynamically with JS, 
+             but for simplicity, we keep the HTML clean. The page is protected anyway. -->
+        <div style="text-align: right; margin-bottom: 20px;">
+            <a href="/logout">Déconnexion</a>
+        </div>
+        <h1>Transférez vos fichiers facilement</h1>
+        <form id="uploadForm" enctype="multipart/form-data">
+            <input type="file" name="file" id="fileInput" required>
+            <button type="submit">Télécharger</button>
+        </form>
+        <div id="statusMessage"></div>
+        <div id="downloadLinkContainer" style="display: none;">
+            <p>Votre lien de téléchargement :</p>
+            <a id="downloadLink" href="#" target="_blank"></a>
+            <button id="copyButton">Copier le lien</button>
+        </div>
+        <hr>
+        <h2>Mes fichiers</h2>
+        <div id="fileList" class="file-list">
+            <p id="emptyState">Aucun fichier pour le moment.</p>
+            <ul id="fileItems"></ul>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

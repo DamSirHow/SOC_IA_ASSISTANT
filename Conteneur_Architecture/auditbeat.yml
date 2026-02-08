@@ -1,0 +1,27 @@
+auditbeat.modules:
+- module: system
+  metricsets:
+    - host
+    - login
+    - package
+    - process
+    - socket
+    - user
+
+processors:
+  - add_kubernetes_metadata: ~
+  - add_host_metadata: ~
+  - drop_event:
+      when:
+        regexp:
+          message: "^test"
+
+output.elasticsearch:
+  hosts: ["elasticsearch:9200"]
+
+setup.template:
+  name: "auditbeat"
+  pattern: "auditbeat-*"
+  enabled: true
+
+logging.level: info

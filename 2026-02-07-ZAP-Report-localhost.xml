@@ -1,0 +1,1228 @@
+<?xml version="1.0"?>
+<OWASPZAPReport programName="ZAP" version="2.17.0" generated="sam., 7 f&#xe9;vr. 2026 19:09:08" created="2026-02-07T18:09:08.598194300Z">
+	
+		<site name="http://localhost:8081" host="localhost" port="8081" ssl="false">
+			<alerts>
+				
+					<alertitem>
+						<pluginid>40018</pluginid>
+						<alertRef>40018</alertRef>
+						<alert>Injection SQL</alert>
+						<name>Injection SQL</name>
+						<riskcode>3</riskcode>
+						<confidence>2</confidence>
+						<riskdesc>Haut (Moyen)</riskdesc>
+						<confidencedesc>Moyen</confidencedesc>
+						<desc>&lt;p&gt;SQL injection may be possible.&lt;/p&gt;</desc>
+						<instances>
+							
+								<instance>
+									<uri>http://localhost:8081/register</uri>
+									<nodeName>http://localhost:8081/register ()(password,username)</nodeName>
+									<method>POST</method>
+									<param>username</param>
+									<attack>ZAP AND 1=1 -- </attack>
+									<evidence></evidence>
+									<otherinfo>The page results were successfully manipulated using the boolean conditions [ZAP AND 1=1 -- ] and [ZAP AND 1=2 -- ]
+The parameter value being modified was stripped from the HTML output for the purposes of the comparison.
+Data was returned for the original parameter.
+The vulnerability was detected by successfully restricting the data originally returned, by manipulating the parameter.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/register</uri>
+									<nodeName>http://localhost:8081/register ()(password,username)</nodeName>
+									<method>POST</method>
+									<param>username</param>
+									<attack>ZAP OR 1=1 -- </attack>
+									<evidence></evidence>
+									<otherinfo>The page results were successfully manipulated using the boolean conditions [ZAP AND 1=1 -- ] and [ZAP OR 1=1 -- ]
+The parameter value being modified was stripped from the HTML output for the purposes of the comparison.
+Data was NOT returned for the original parameter.
+The vulnerability was detected by successfully retrieving more data than originally returned, by manipulating the parameter.</otherinfo>
+								</instance>
+							
+						</instances>
+						<count>2</count>
+						<systemic>false</systemic>
+						<solution>&lt;p&gt;Do not trust client side input, even if there is client side validation in place.&lt;/p&gt;&lt;p&gt;In general, type check all data on the server side.&lt;/p&gt;&lt;p&gt;If the application uses JDBC, use PreparedStatement or CallableStatement, with parameters passed by &apos;?&apos;&lt;/p&gt;&lt;p&gt;If the application uses ASP, use ADO Command Objects with strong type checking and parameterized queries.&lt;/p&gt;&lt;p&gt;If database Stored Procedures can be used, use them.&lt;/p&gt;&lt;p&gt;Do *not* concatenate strings into queries in the stored procedure, or use &apos;exec&apos;, &apos;exec immediate&apos;, or equivalent functionality!&lt;/p&gt;&lt;p&gt;Do not create dynamic SQL queries using simple string concatenation.&lt;/p&gt;&lt;p&gt;Escape all data received from the client.&lt;/p&gt;&lt;p&gt;Apply an &apos;allow list&apos; of allowed characters, or a &apos;deny list&apos; of disallowed characters in user input.&lt;/p&gt;&lt;p&gt;Apply the principle of least privilege by using the least privileged database user possible.&lt;/p&gt;&lt;p&gt;In particular, avoid using the &apos;sa&apos; or &apos;db-owner&apos; database users. This does not eliminate SQL injection, but minimizes its impact.&lt;/p&gt;&lt;p&gt;Grant the minimum database access that is necessary for the application.&lt;/p&gt;</solution>
+						<otherinfo>&lt;p&gt;The page results were successfully manipulated using the boolean conditions [ZAP AND 1=1 -- ] and [ZAP AND 1=2 -- ]&lt;/p&gt;&lt;p&gt;The parameter value being modified was stripped from the HTML output for the purposes of the comparison.&lt;/p&gt;&lt;p&gt;Data was returned for the original parameter.&lt;/p&gt;&lt;p&gt;The vulnerability was detected by successfully restricting the data originally returned, by manipulating the parameter.&lt;/p&gt;</otherinfo>
+						<reference>&lt;p&gt;https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html&lt;/p&gt;</reference>
+						<cweid>89</cweid>
+						<wascid>19</wascid>
+						<sourceid>7220</sourceid>
+					</alertitem>
+				
+				
+					<alertitem>
+						<pluginid>40018</pluginid>
+						<alertRef>40018</alertRef>
+						<alert>SQL Injection - SQLite</alert>
+						<name>SQL Injection - SQLite</name>
+						<riskcode>3</riskcode>
+						<confidence>2</confidence>
+						<riskdesc>Haut (Moyen)</riskdesc>
+						<confidencedesc>Moyen</confidencedesc>
+						<desc>&lt;p&gt;SQL injection may be possible.&lt;/p&gt;</desc>
+						<instances>
+							
+								<instance>
+									<uri>http://localhost:8081/login</uri>
+									<nodeName>http://localhost:8081/login ()(password,username)</nodeName>
+									<method>POST</method>
+									<param>password</param>
+									<attack>&apos;(</attack>
+									<evidence>near &quot;(&quot;: syntax error</evidence>
+									<otherinfo>RDBMS [SQLite] likely, given error message regular expression [near &quot;.+&quot;: syntax error] matched by the HTML results.
+The vulnerability was detected by manipulating the parameter to cause a database error message to be returned and recognised.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/login</uri>
+									<nodeName>http://localhost:8081/login ()(password,username)</nodeName>
+									<method>POST</method>
+									<param>username</param>
+									<attack>&apos;</attack>
+									<evidence>near &quot;ZAP&quot;: syntax error</evidence>
+									<otherinfo>RDBMS [SQLite] likely, given error message regular expression [near &quot;.+&quot;: syntax error] matched by the HTML results.
+The vulnerability was detected by manipulating the parameter to cause a database error message to be returned and recognised.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/login</uri>
+									<nodeName>http://localhost:8081/login ()(password,username)</nodeName>
+									<method>POST</method>
+									<param>username</param>
+									<attack>&apos;</attack>
+									<evidence>near &quot;a&quot;: syntax error</evidence>
+									<otherinfo>RDBMS [SQLite] likely, given error message regular expression [near &quot;.+&quot;: syntax error] matched by the HTML results.
+The vulnerability was detected by manipulating the parameter to cause a database error message to be returned and recognised.</otherinfo>
+								</instance>
+							
+						</instances>
+						<count>3</count>
+						<systemic>false</systemic>
+						<solution>&lt;p&gt;Do not trust client side input, even if there is client side validation in place.&lt;/p&gt;&lt;p&gt;In general, type check all data on the server side.&lt;/p&gt;&lt;p&gt;If the application uses JDBC, use PreparedStatement or CallableStatement, with parameters passed by &apos;?&apos;&lt;/p&gt;&lt;p&gt;If the application uses ASP, use ADO Command Objects with strong type checking and parameterized queries.&lt;/p&gt;&lt;p&gt;If database Stored Procedures can be used, use them.&lt;/p&gt;&lt;p&gt;Do *not* concatenate strings into queries in the stored procedure, or use &apos;exec&apos;, &apos;exec immediate&apos;, or equivalent functionality!&lt;/p&gt;&lt;p&gt;Do not create dynamic SQL queries using simple string concatenation.&lt;/p&gt;&lt;p&gt;Escape all data received from the client.&lt;/p&gt;&lt;p&gt;Apply an &apos;allow list&apos; of allowed characters, or a &apos;deny list&apos; of disallowed characters in user input.&lt;/p&gt;&lt;p&gt;Apply the principle of least privilege by using the least privileged database user possible.&lt;/p&gt;&lt;p&gt;In particular, avoid using the &apos;sa&apos; or &apos;db-owner&apos; database users. This does not eliminate SQL injection, but minimizes its impact.&lt;/p&gt;&lt;p&gt;Grant the minimum database access that is necessary for the application.&lt;/p&gt;</solution>
+						<otherinfo>&lt;p&gt;RDBMS [SQLite] likely, given error message regular expression [near &quot;.+&quot;: syntax error] matched by the HTML results.&lt;/p&gt;&lt;p&gt;The vulnerability was detected by manipulating the parameter to cause a database error message to be returned and recognised.&lt;/p&gt;</otherinfo>
+						<reference>&lt;p&gt;https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html&lt;/p&gt;</reference>
+						<cweid>89</cweid>
+						<wascid>19</wascid>
+						<sourceid>5940</sourceid>
+					</alertitem>
+				
+				
+					<alertitem>
+						<pluginid>10202</pluginid>
+						<alertRef>10202</alertRef>
+						<alert>Absence de Jetons Anti-CSRF</alert>
+						<name>Absence de Jetons Anti-CSRF</name>
+						<riskcode>2</riskcode>
+						<confidence>1</confidence>
+						<riskdesc>Moyen (Faible)</riskdesc>
+						<confidencedesc>Faible</confidencedesc>
+						<desc>&lt;p&gt;Aucun jetons Anti-CSRF n&apos;ont &#xe9;t&#xe9; trouv&#xe9;s dans un formulaire HTML.&lt;/p&gt;&lt;p&gt;La contrefa&#xe7;on de requ&#xea;te intersites (Cross Site Request Forgery - CSRF) est une attaque qui consiste &#xe0; forcer une victime &#xe0; envoyer une requ&#xea;te HTTP vers une destination cible, sans qu&apos;elle n&apos;en aie ni connaissance ni intention, afin d&apos;effectuer une action en se faisant passer pour la victime. La cause originelle est que les fonctionnalit&#xe9;s de l&apos;application sont appel&#xe9;es &#xe0; l&apos;aide d&apos;URL ou d&apos;actions de formulaires pr&#xe9;visibles et reproductibles. La nature de l&apos;attaque est que le CSRF exploite la confiance qu&apos;un site internet accorde &#xe0; un utilisateur. En revanche, le cross-site scripting (XSS) exploite la confiance que l&apos;utilisateur porte &#xe0; un site internet. Comme XSS, les attaques CSRF ne sont pas n&#xe9;cessairement multi-sites, mais elles peuvent l&apos;&#xea;tre. La contrefa&#xe7;on de requ&#xea;te intersite est &#xe9;galement connue sous les noms CSRF, XSRF, attaque en un clic (one-click attack), session riding, confused deputy et sea surf.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;Les attaques CSRF sont efficaces dans de nombreuses situations, notamment:&lt;/p&gt;&lt;p&gt;* quand la victime a une session active sur le site cible.&lt;/p&gt;&lt;p&gt;    * quand la victime est authentifi&#xe9;e via HTTP auth sur le site cible.&lt;/p&gt;&lt;p&gt;    * quand la victime est sur le m&#xea;me r&#xe9;seau local que le site cible.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;CSRF a d&apos;abord &#xe9;t&#xe9; utilis&#xe9;e pour effectuer une action contre un site cible en utilisant les privil&#xe8;ges de la victime, mais des techniques r&#xe9;centes permettent d&apos;avoir acc&#xe8;s &#xe0; des renseignements en acc&#xe9;dant &#xe0; la r&#xe9;ponse. Le risque de divulgation d&apos;informations est consid&#xe9;rablement augment&#xe9; lorsque le site cible est vuln&#xe9;rable aux XSS, parce que XSS peut &#xea;tre utilis&#xe9; comme une plateforme pour CSRF, permettant &#xe0; l&apos;attaque d&apos;op&#xe9;rer dans les limites de la politique de m&#xea;me origine.&lt;/p&gt;</desc>
+						<instances>
+							
+								<instance>
+									<uri>http://localhost:8081</uri>
+									<nodeName>http://localhost:8081</nodeName>
+									<method>GET</method>
+									<param></param>
+									<attack></attack>
+									<evidence>&lt;form action=&quot;/login&quot; method=&quot;POST&quot;&gt;</evidence>
+									<otherinfo>Aucun jetons Anti-CSRF connus [anticsrf, CSRFToken, __RequestVerificationToken, csrfmiddlewaretoken, authenticity_token, OWASP_CSRFTOKEN, anoncsrf, csrf_token, _csrf, _csrfSecret, __csrf_magic, CSRF, _token, _csrf_token, _csrfToken] n&apos;a &#xe9;t&#xe9; trouv&#xe9; dans le formulaire HTML suivant: [Form 1: &quot;password&quot; &quot;username&quot; ].  </otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/login</uri>
+									<nodeName>http://localhost:8081/login</nodeName>
+									<method>GET</method>
+									<param></param>
+									<attack></attack>
+									<evidence>&lt;form action=&quot;/login&quot; method=&quot;POST&quot;&gt;</evidence>
+									<otherinfo>Aucun jetons Anti-CSRF connus [anticsrf, CSRFToken, __RequestVerificationToken, csrfmiddlewaretoken, authenticity_token, OWASP_CSRFTOKEN, anoncsrf, csrf_token, _csrf, _csrfSecret, __csrf_magic, CSRF, _token, _csrf_token, _csrfToken] n&apos;a &#xe9;t&#xe9; trouv&#xe9; dans le formulaire HTML suivant: [Form 1: &quot;password&quot; &quot;username&quot; ].  </otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/login?success=Inscription%20r%C3%A9ussie.</uri>
+									<nodeName>http://localhost:8081/login (success)</nodeName>
+									<method>GET</method>
+									<param></param>
+									<attack></attack>
+									<evidence>&lt;form action=&quot;/login&quot; method=&quot;POST&quot;&gt;</evidence>
+									<otherinfo>Aucun jetons Anti-CSRF connus [anticsrf, CSRFToken, __RequestVerificationToken, csrfmiddlewaretoken, authenticity_token, OWASP_CSRFTOKEN, anoncsrf, csrf_token, _csrf, _csrfSecret, __csrf_magic, CSRF, _token, _csrf_token, _csrfToken] n&apos;a &#xe9;t&#xe9; trouv&#xe9; dans le formulaire HTML suivant: [Form 1: &quot;password&quot; &quot;username&quot; ].  </otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/login.html</uri>
+									<nodeName>http://localhost:8081/login.html</nodeName>
+									<method>GET</method>
+									<param></param>
+									<attack></attack>
+									<evidence>&lt;form action=&quot;/login&quot; method=&quot;POST&quot;&gt;</evidence>
+									<otherinfo>Aucun jetons Anti-CSRF connus [anticsrf, CSRFToken, __RequestVerificationToken, csrfmiddlewaretoken, authenticity_token, OWASP_CSRFTOKEN, anoncsrf, csrf_token, _csrf, _csrfSecret, __csrf_magic, CSRF, _token, _csrf_token, _csrfToken] n&apos;a &#xe9;t&#xe9; trouv&#xe9; dans le formulaire HTML suivant: [Form 1: &quot;password&quot; &quot;username&quot; ].  </otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/register.html</uri>
+									<nodeName>http://localhost:8081/register.html</nodeName>
+									<method>GET</method>
+									<param></param>
+									<attack></attack>
+									<evidence>&lt;form action=&quot;/register&quot; method=&quot;POST&quot;&gt;</evidence>
+									<otherinfo>Aucun jetons Anti-CSRF connus [anticsrf, CSRFToken, __RequestVerificationToken, csrfmiddlewaretoken, authenticity_token, OWASP_CSRFTOKEN, anoncsrf, csrf_token, _csrf, _csrfSecret, __csrf_magic, CSRF, _token, _csrf_token, _csrfToken] n&apos;a &#xe9;t&#xe9; trouv&#xe9; dans le formulaire HTML suivant: [Form 1: &quot;password&quot; &quot;username&quot; ].  </otherinfo>
+								</instance>
+							
+						</instances>
+						<count>5</count>
+						<systemic>true</systemic>
+						<solution>&lt;p&gt;Phase: Architecture et Design&lt;/p&gt;&lt;p&gt;Utilisez une librairie ou un framework approuv&#xe9; qui ne permet pas cette vuln&#xe9;rabilit&#xe9;, ou qui contient des fonctionnalit&#xe9;s permettant d&apos;&#xe9;viter plus facilement cette vuln&#xe9;rabilit&#xe9;.&lt;/p&gt;&lt;p&gt;Utilisez  par exemple des librairies anti-CSRF telles que CSRFGuard de l&apos;OWASP.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;Phase: Impl&#xe9;mentation&lt;/p&gt;&lt;p&gt;Assurez-vous que votre application soit exempte de probl&#xe8;mes de cross-site scripting, parce que la plupart des d&#xe9;fenses contre le CSRF peuvent &#xea;tre contourn&#xe9;es en utilisant des scripts contr&#xf4;l&#xe9;s par le pirate.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;Phase: Architecture et Design&lt;/p&gt;&lt;p&gt;G&#xe9;n&#xe9;rez une valeur &#xe0; usage unique pour chaque formulaire, placez-la dans le formulaire et v&#xe9;rifiez-la &#xe0; la r&#xe9;ception du formulaire. Assurez-vous que cette valeur unique ne soit pas pr&#xe9;visible (CWE-330).&lt;/p&gt;&lt;p&gt;Notez que ceci peut aussi &#xea;tre contourn&#xe9; en utilisant XSS.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;Identifiez les op&#xe9;rations particuli&#xe8;rement dangereuses. Quand l&apos;utilisateur ex&#xe9;cute une op&#xe9;ration dangereuse, envoyez une requ&#xea;te de confirmation distincte pour v&#xe9;rifier que l&apos;utilisateur veut effectivement effectuer cette op&#xe9;ration.&lt;/p&gt;&lt;p&gt;Notez que ceci peut aussi &#xea;tre contourn&#xe9; en utilisant XSS.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;Utilisez la librairie de gestion de session ESAPI.&lt;/p&gt;&lt;p&gt;Cette librairie comprend un composant pour le contr&#xf4;le de CSRF.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;N&apos;utilisez pas la m&#xe9;thode GET pour les requ&#xea;tes entra&#xee;nant un changement d&apos;&#xe9;tat.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;Phase: Impl&#xe9;mentation&lt;/p&gt;&lt;p&gt;V&#xe9;rifiez l&apos;en-t&#xea;te HTTP Referer pour voir si la requ&#xea;te provient d&apos;une page attendue. Ceci pourrait toutefois restreindre la fonctionnalit&#xe9; de l&apos;application, car les utilisateurs ou les serveurs proxy pourraient avoir d&#xe9;sactiv&#xe9; le renvoi du HTTP Referer pour des raisons de confidentialit&#xe9;.&lt;/p&gt;</solution>
+						<otherinfo>&lt;p&gt;Aucun jetons Anti-CSRF connus [anticsrf, CSRFToken, __RequestVerificationToken, csrfmiddlewaretoken, authenticity_token, OWASP_CSRFTOKEN, anoncsrf, csrf_token, _csrf, _csrfSecret, __csrf_magic, CSRF, _token, _csrf_token, _csrfToken] n&apos;a &#xe9;t&#xe9; trouv&#xe9; dans le formulaire HTML suivant: [Form 1: &quot;password&quot; &quot;username&quot; ].  &lt;/p&gt;</otherinfo>
+						<reference>&lt;p&gt;https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html&lt;/p&gt;&lt;p&gt;https://cwe.mitre.org/data/definitions/352.html&lt;/p&gt;</reference>
+						<cweid>352</cweid>
+						<wascid>9</wascid>
+						<sourceid>5743</sourceid>
+					</alertitem>
+				
+				
+					<alertitem>
+						<pluginid>10038</pluginid>
+						<alertRef>10038-1</alertRef>
+						<alert>Content Security Policy (CSP) Header Not Set</alert>
+						<name>Content Security Policy (CSP) Header Not Set</name>
+						<riskcode>2</riskcode>
+						<confidence>3</confidence>
+						<riskdesc>Moyen (Haut)</riskdesc>
+						<confidencedesc>Haut</confidencedesc>
+						<desc>&lt;p&gt;Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page &#x2014; covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.&lt;/p&gt;</desc>
+						<instances>
+							
+								<instance>
+									<uri>http://localhost:8081</uri>
+									<nodeName>http://localhost:8081</nodeName>
+									<method>GET</method>
+									<param></param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo></otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/login?success=Inscription%20r%C3%A9ussie.</uri>
+									<nodeName>http://localhost:8081/login (success)</nodeName>
+									<method>GET</method>
+									<param></param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo></otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/login.html</uri>
+									<nodeName>http://localhost:8081/login.html</nodeName>
+									<method>GET</method>
+									<param></param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo></otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/robots.txt</uri>
+									<nodeName>http://localhost:8081/robots.txt</nodeName>
+									<method>GET</method>
+									<param></param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo></otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/sitemap.xml</uri>
+									<nodeName>http://localhost:8081/sitemap.xml</nodeName>
+									<method>GET</method>
+									<param></param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo></otherinfo>
+								</instance>
+							
+						</instances>
+						<count>5</count>
+						<systemic>true</systemic>
+						<solution>&lt;p&gt;Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.&lt;/p&gt;</solution>
+						<otherinfo></otherinfo>
+						<reference>&lt;p&gt;https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP&lt;/p&gt;&lt;p&gt;https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html&lt;/p&gt;&lt;p&gt;https://www.w3.org/TR/CSP/&lt;/p&gt;&lt;p&gt;https://w3c.github.io/webappsec-csp/&lt;/p&gt;&lt;p&gt;https://web.dev/articles/csp&lt;/p&gt;&lt;p&gt;https://caniuse.com/#feat=contentsecuritypolicy&lt;/p&gt;&lt;p&gt;https://content-security-policy.com/&lt;/p&gt;</reference>
+						<cweid>693</cweid>
+						<wascid>15</wascid>
+						<sourceid>5743</sourceid>
+					</alertitem>
+				
+				
+					<alertitem>
+						<pluginid>30001</pluginid>
+						<alertRef>30001</alertRef>
+						<alert>D&#xe9;bordement de tampon</alert>
+						<name>D&#xe9;bordement de tampon</name>
+						<riskcode>2</riskcode>
+						<confidence>2</confidence>
+						<riskdesc>Moyen (Moyen)</riskdesc>
+						<confidencedesc>Moyen</confidencedesc>
+						<desc>&lt;p&gt;Les erreurs de d&#xe9;bordement de tampon sont caract&#xe9;ris&#xe9;es par la sur&#xe9;criture des espaces de m&#xe9;moire du processus en arri&#xe8;re-plan, qui ne devraient jamais &#xea;tre modifi&#xe9;s, intentionnellement ou non. &#xc9;craser les valeurs de l&apos;IP (Instruction Pointer), BP (pointeur de Base) et autres registres provoque des exceptions, des erreurs de segmentation et des erreurs dans d&apos;autres processus. Ces erreurs terminent g&#xe9;n&#xe9;ralement l&apos;ex&#xe9;cution de l&apos;application d&apos;une mani&#xe8;re inattendue. &lt;/p&gt;</desc>
+						<instances>
+							
+								<instance>
+									<uri>http://localhost:8081/upload</uri>
+									<nodeName>http://localhost:8081/upload ()(multipart:file)</nodeName>
+									<method>POST</method>
+									<param>file</param>
+									<attack>IrktVPUonBsfurANgIrsWNRhFusYRJTrvrOhaTouojyVKHRtvNTAyDCJXHjfiTWGtnMYKPfkKSyVcxkHSlLkGEqDfbnPXktipsEPmLwlJOVyPlovvTGXLIAJAqLlhPOOQVQdGHGmSGNycckbBIUuTVbJCMDWthpfceKomYNilOGQBIaOahXlXUbUyasXKKytSEundwlLeZAeFsKViAJIgtnnBNvpEeXXhNGWHjFwbtZCOfHHOVItHSceIWIDsNYHDqtmrcLjYrmBnTUOkuRnNAdHiEiKlUOLGRjeXiDpTXuwPCOqHdiMOGlQyHAJwOFKRCMAFZMajuCMAYwXSmXKtnrxJsQWrZbItrjmjFPUebdxGXgXIJsUOCqGtljhKUmJNctfFmvIZJHkCUNgOEdHMkMkjKcHrJFjEttilltbTjnXPTQVVXWafBjZTnNBpleuahrqpKhlAMthedwwIPkLvZgbYkAAdGYELXcMFgSlJUiXwTjaImVRLUhHbjSKxAHLoalWNPjPxJKTjklVUKQkMCXZdAFTnrqbcJhKhacHrsWIjEbjbaALvPPQTwcBhZDkJAqPCBhTRcSdfcwcjYJwSUbTBIDUFyNIETKqJEuTRCJbYPsYhjhiykIHVEFhwdpxICspUKNtsyDggLYrkBuIQULqLcKailSeVwejOGUOxPIvoVpfRbRZrFUBYKyrbfVteahGAOAXROyXduyAEaJaQFKhMNGfbNqJjjGyFOeTUIceSHcSVEFYyMbDOATdLiqEBXetbJxiHJlVltutJlqJXudZjIFgkFihXYABofuUFndtOVlqGsBfQruxPaWoliuTsoUosbwkBUUAqMtpPODxySuWjpqqSySCWxaGwJjCWMjIijLLIBNIwaclucWaSjOWqclmPYfNTZneulxUcieCdwiGxiaNoRyKpLurAsCepuZnjHYxsOREixdRcOrkFZedHCfDqcEJAwPxoCEuFhNykpTcneCEqslFBpMntVigknDhqNDKWkDsElIrdUDDJRONTuePymWdSorAtrEmqQHuXoucoCfsCNroGSgFrawIssNiEPWfmPtrMpaFKLWQLtUdjVXroUFyEmRuARXeBXUynLMrKEvoXylEwLgAkJxFxicTvBbXTPMsvigjUkiDIJIbbFLdTAjWRjGZJNppYhvehnCXYoluRyAfnfqlFZjUyRXneNpoYgHfLwgeCRlhwWDVoKWIDbnfBquDyETJXAvibHaWifIeaWXWfQVmGUhDdYEisFIVWEvPXpmhNUnsjbyoYfqmHqlAUFjYEWtSUpoLVEIqnFClkivECRIuDrviMJXKHTHnWZrDhVBpYdriiZEBDhnUDPruQNacRvWlNiadVvjGQnqPIjLgSdsdDQGLbaobTrqJNoqREjpDdBQBlUFaCCHElEYGAfVWaWyOVqvQeuMburrOWvslsOoUvkwuSEspYwGItqGGGCpEahYZfhnyLPfovUVytpSMAAEeLSerJitiydYwpVkhsfTcLFPMOQNirfLRDaNXkWkjwFpHRhJmgJJZitpthMqYcDdOScmOATMtxHhCWJydLMHGYZERWXNoYnXnBQTYEVffJUuKlJpldccLtflGnOZqsXHEeqcWmlKAqIZrjOpGqHfBynpahIRxppvJbtgWtJNhjyWwfgYuwWNCIVLmHiJwvAtDIxeVNDvGFgXdxmkOXPcUjJfNVURAohXXsqkQkAaRXJMrCMeVOTokxCeACEBRnFqBYiYiFPoKMjluhGbKHueLVLMPPmNpKGthqekSPPVtjqqZdxfeBPyripERKbTcRBCWwpwRfvZNKTxkGAZodbhHhrjWkktvFDEuUkitmYlapfhjYTncDoQgyrPcWbGtCsrnaKRjxrDGXQvLKpdhyQyGekYPhbZahKWSlhjkSwIZBcYBtReKuBuKjusaFphTWomURNKqiDYBGqwXNBwDqWiDMvOgXIXtEIvBwoVBKYJsWwmjYKlCgSWwJmRpWxdlyDOGIFJqcoCrEZKKSFlSZBnecHDWKNRrjKyFjRFNfvTgbbfRnEWYBfYJfxkVOFAkqudVVKIQXBWtupRBrxNqvVqOnhgFRqMEZKPGhFkG</attack>
+									<evidence>Connection: close</evidence>
+									<otherinfo>D&#xe9;bordement de tampon potentiel. Le script a ferm&#xe9; la connexion et lanc&#xe9; une erreur interne du serveur 500</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/upload</uri>
+									<nodeName>http://localhost:8081/upload ()(multipart:file)</nodeName>
+									<method>POST</method>
+									<param>file</param>
+									<attack>vdgqgUgoCEWNFPNFYbqXtNfdWMRmmfcjhCiEGSPmDgciLtLJlomqgYTBfLKrDxKcghPjmqwtZKTbCRVDBAxgHSdbetYfCMLrVcjXScoDhaTviwfOlyxrHEBAKDIYjgSpoofWCCPqDOgyilemaTcgkcQcGWoLXFFrdsLfuViDHKIfqumFoIOxyHddBiKpMKQosXMDradugWvWepduqKyqXndFyYamHnQWnCHNvekQeXADBejyyZYLHZiRbVsvXOBbdaeABqmVbMJqibcUlyjpRcKgOPZlpelGyxHnJVOWhtiBCLtRobPwleakwRLinYquMpqPPVAMUrphZtZklfQDnmWxOPsKGDUlnrIuqHLwoZyKPTmbUVeKWlgHtUPXicInPLKJdkVolluJEpvJEftNVFHgfbOqDDXOHrdhtjYddsBFFIMDIDHTBUDCtiycIpbIQHOCXeMiOqVXkQBPgOOIDpthIVTlvdkIUAwMYCJgJjvhtJMIoKTYrhRsNPSODvLQKCiyaQJNgDalncdjRoMrrLJWLSCmmRGQrUCMPyDqoedILXaoAaaiXKKwDVsWViBwIViCCQnGpswfJOqxSqtkhQmaNQrqNZpQqHhflOvDbAhdSBejvmrhZodMydyJQoStDGdxmMKKcMRVfqYXplQnFLisZxnvbAZxSFyRDHTHfqWBnmFibZasmFUmHDZnuYCfxYMmQTRenGxmWFpKIfcjggfOOmNmemPePQSBjSVCtKNJXrPSmbmZLsXjTRLcOHJfxikbRRADIdoypWnSMhAONphPweLmgdWhjVPMIROPOaZRJnoJkotAJLADloRSjfnauMSNnjYyucsTbnWkpYgNVBsqpNOdbealVDYRFZjWSufiPnHQPePjBIhKsTYRiZlysHPsAweBtMFbvPxSRpveNWSGbSBJwlOLwlecFaZPkBHFgcHhwNmNgxLsAEenrkwdbHRsvxZEufrSQaXRbGZqZJQsSfXMJucCoHNaZhesOKjmtqdIwSLTioMdXeIHSmBbnHxtMLSGNDyisxKkjjalAxZsBywIEXUeNPmpsGRSgajIQAmEHTxypcjwDgZtWARlAgOjbEgsRMjeOgWVXPXocoWTFGUROkUnHZOTbQhqeUCctXYIBuqqweIYRjdroLRbqsTPRDKHZuQmxLEOPRrGNjxbnXQdIEjVHABjeusbPJHNRHcMSVgWXVAnqpOOlNnjVQcJYHcXsTfJKhdYMwEBlUfRiEAFduBLtmwRasPaLOmtvRdyytdfmJLHRpkdbQdlPqXpoffcMqsHmnHgeaALaVfJZxunKERaasHDIyKXYPqtNcuoLmlZuXRmhqFvUlbLcTBoKnUMIYtTjvNKdKGPNcRWIaMvlwNQAyPWBTjYhCNFMRrtSRQAealOUjfUiFOmqGbRqTkFTmFwGBZRNarLOqXyHDgUfkXqIHUuExoTvjRUvQqWTDfAEWkqKSkEindMXcKmigOCWCACrJQbUUmQZlIuIBHUIjfcdJZVBERfOIiiDkKqCbxKeoxabTkSmKyinDOjHsyvWenDpuLgTYjRZuCteAVsZKDlPavDjKjDNFsxGBMKcKahCpSMAuahgUeGdjVKGljDoOCSWFdBlTZfPrVibvaMnZDZWngTNRGcjfrRqDqMJuAxbcbBpGZoRQtYnQsRaAtOrkjgpnPqmJIGyPZOdlEOYYSPIKDBpxWbAWcKxhNapsjcijBWtiWGSGwIHNUNFByfGPSfwSmHhdgxWaOPiEMQauVePbanCEbgQIxgAQDYXaaglAvQunNgadffjyPOlEJvlQnKhBLFHjFTHDcgGfIknJvjgYQURlMHilunGEnPInpbmTCnhxpmqgoWDxntGNfWBdGqXNsCEMdWdmkLoPEgeLrkSPPOtBqcUGZJiniCYrHfGpkZHRFRQPVBeLPZEDjpGkaTNZlXjLOUOZcYsHNCFdMBdwiedyxyoGVqecjLifIrFTPLTMLHYyVilXdSyjWmmyYVyMwMXsBjweMsltbBvbJtmaeyvCERYFmtedcMvhXmXnMqyFAorNOgNXndufpclDtANULvmZmxnPirhjVrHCkLKQcfXPOBOmGgCFKCkBbY</attack>
+									<evidence>Connection: close</evidence>
+									<otherinfo>D&#xe9;bordement de tampon potentiel. Le script a ferm&#xe9; la connexion et lanc&#xe9; une erreur interne du serveur 500</otherinfo>
+								</instance>
+							
+						</instances>
+						<count>2</count>
+						<systemic>false</systemic>
+						<solution>&lt;p&gt;R&#xe9;&#xe9;crire le programme d&apos;arri&#xe8;re-plan en utilisant une v&#xe9;rification de la longueur de retour correcte.  Cela n&#xe9;cessitera une recompilation de l&apos;ex&#xe9;cutable d&apos;arri&#xe8;re-plan.&lt;/p&gt;</solution>
+						<otherinfo>&lt;p&gt;D&#xe9;bordement de tampon potentiel. Le script a ferm&#xe9; la connexion et lanc&#xe9; une erreur interne du serveur 500&lt;/p&gt;</otherinfo>
+						<reference>&lt;p&gt;https://owasp.org/www-community/attacks/Buffer_overflow_attack&lt;/p&gt;</reference>
+						<cweid>120</cweid>
+						<wascid>7</wascid>
+						<sourceid>9105</sourceid>
+					</alertitem>
+				
+				
+					<alertitem>
+						<pluginid>10020</pluginid>
+						<alertRef>10020-1</alertRef>
+						<alert>Missing Anti-clickjacking Header</alert>
+						<name>Missing Anti-clickjacking Header</name>
+						<riskcode>2</riskcode>
+						<confidence>2</confidence>
+						<riskdesc>Moyen (Moyen)</riskdesc>
+						<confidencedesc>Moyen</confidencedesc>
+						<desc>&lt;p&gt;The response does not protect against &apos;ClickJacking&apos; attacks. It should include either Content-Security-Policy with &apos;frame-ancestors&apos; directive or X-Frame-Options.&lt;/p&gt;</desc>
+						<instances>
+							
+								<instance>
+									<uri>http://localhost:8081</uri>
+									<nodeName>http://localhost:8081</nodeName>
+									<method>GET</method>
+									<param>x-frame-options</param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo></otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/login</uri>
+									<nodeName>http://localhost:8081/login</nodeName>
+									<method>GET</method>
+									<param>x-frame-options</param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo></otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/login?error=Pseudo%20ou%20mot%20de%20passe%20incorrect.</uri>
+									<nodeName>http://localhost:8081/login (error)</nodeName>
+									<method>GET</method>
+									<param>x-frame-options</param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo></otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/login?success=Inscription%20r%C3%A9ussie.</uri>
+									<nodeName>http://localhost:8081/login (success)</nodeName>
+									<method>GET</method>
+									<param>x-frame-options</param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo></otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/login.html</uri>
+									<nodeName>http://localhost:8081/login.html</nodeName>
+									<method>GET</method>
+									<param>x-frame-options</param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo></otherinfo>
+								</instance>
+							
+						</instances>
+						<count>5</count>
+						<systemic>true</systemic>
+						<solution>&lt;p&gt;Modern Web browsers support the Content-Security-Policy and X-Frame-Options HTTP headers. Ensure one of them is set on all web pages returned by your site/app.&lt;/p&gt;&lt;p&gt;If you expect the page to be framed only by pages on your server (e.g. it&apos;s part of a FRAMESET) then you&apos;ll want to use SAMEORIGIN, otherwise if you never expect the page to be framed, you should use DENY. Alternatively consider implementing Content Security Policy&apos;s &quot;frame-ancestors&quot; directive.&lt;/p&gt;</solution>
+						<otherinfo></otherinfo>
+						<reference>&lt;p&gt;https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options&lt;/p&gt;</reference>
+						<cweid>1021</cweid>
+						<wascid>15</wascid>
+						<sourceid>5743</sourceid>
+					</alertitem>
+				
+				
+					<alertitem>
+						<pluginid>10054</pluginid>
+						<alertRef>10054-1</alertRef>
+						<alert>Cookie without SameSite Attribute</alert>
+						<name>Cookie without SameSite Attribute</name>
+						<riskcode>1</riskcode>
+						<confidence>2</confidence>
+						<riskdesc>Faible (Moyen)</riskdesc>
+						<confidencedesc>Moyen</confidencedesc>
+						<desc>&lt;p&gt;A cookie has been set without the SameSite attribute, which means that the cookie can be sent as a result of a &apos;cross-site&apos; request. The SameSite attribute is an effective counter measure to cross-site request forgery, cross-site script inclusion, and timing attacks.&lt;/p&gt;</desc>
+						<instances>
+							
+								<instance>
+									<uri>http://localhost:8081/login</uri>
+									<nodeName>http://localhost:8081/login ()(password,username)</nodeName>
+									<method>POST</method>
+									<param>session</param>
+									<attack></attack>
+									<evidence>Set-Cookie: session</evidence>
+									<otherinfo></otherinfo>
+								</instance>
+							
+						</instances>
+						<count>1</count>
+						<systemic>true</systemic>
+						<solution>&lt;p&gt;Ensure that the SameSite attribute is set to either &apos;lax&apos; or ideally &apos;strict&apos; for all cookies.&lt;/p&gt;</solution>
+						<otherinfo></otherinfo>
+						<reference>&lt;p&gt;https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-cookie-same-site&lt;/p&gt;</reference>
+						<cweid>1275</cweid>
+						<wascid>13</wascid>
+						<sourceid>6617</sourceid>
+					</alertitem>
+				
+				
+					<alertitem>
+						<pluginid>10036</pluginid>
+						<alertRef>10036-2</alertRef>
+						<alert>Server Leaks Version Information via &quot;Server&quot; HTTP Response Header Field</alert>
+						<name>Server Leaks Version Information via &quot;Server&quot; HTTP Response Header Field</name>
+						<riskcode>1</riskcode>
+						<confidence>3</confidence>
+						<riskdesc>Faible (Haut)</riskdesc>
+						<confidencedesc>Haut</confidencedesc>
+						<desc>&lt;p&gt;The web/application server is leaking version information via the &quot;Server&quot; HTTP response header. Access to such information may facilitate attackers identifying other vulnerabilities your web/application server is subject to.&lt;/p&gt;</desc>
+						<instances>
+							
+								<instance>
+									<uri>http://localhost:8081</uri>
+									<nodeName>http://localhost:8081</nodeName>
+									<method>GET</method>
+									<param></param>
+									<attack></attack>
+									<evidence>Werkzeug/3.0.1 Python/3.10.12</evidence>
+									<otherinfo></otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/sitemap.xml</uri>
+									<nodeName>http://localhost:8081/sitemap.xml</nodeName>
+									<method>GET</method>
+									<param></param>
+									<attack></attack>
+									<evidence>Werkzeug/3.0.1 Python/3.10.12</evidence>
+									<otherinfo></otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/style.css</uri>
+									<nodeName>http://localhost:8081/style.css</nodeName>
+									<method>GET</method>
+									<param></param>
+									<attack></attack>
+									<evidence>Werkzeug/3.0.1 Python/3.10.12</evidence>
+									<otherinfo></otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/login</uri>
+									<nodeName>http://localhost:8081/login ()(password,username)</nodeName>
+									<method>POST</method>
+									<param></param>
+									<attack></attack>
+									<evidence>Werkzeug/3.0.1 Python/3.10.12</evidence>
+									<otherinfo></otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/register</uri>
+									<nodeName>http://localhost:8081/register ()(password,username)</nodeName>
+									<method>POST</method>
+									<param></param>
+									<attack></attack>
+									<evidence>Werkzeug/3.0.1 Python/3.10.12</evidence>
+									<otherinfo></otherinfo>
+								</instance>
+							
+						</instances>
+						<count>5</count>
+						<systemic>true</systemic>
+						<solution>&lt;p&gt;Ensure that your web server, application server, load balancer, etc. is configured to suppress the &quot;Server&quot; header or provide generic details.&lt;/p&gt;</solution>
+						<otherinfo></otherinfo>
+						<reference>&lt;p&gt;https://httpd.apache.org/docs/current/mod/core.html#servertokens&lt;/p&gt;&lt;p&gt;https://learn.microsoft.com/en-us/previous-versions/msp-n-p/ff648552(v=pandp.10)&lt;/p&gt;&lt;p&gt;https://www.troyhunt.com/shhh-dont-let-your-response-headers/&lt;/p&gt;</reference>
+						<cweid>497</cweid>
+						<wascid>13</wascid>
+						<sourceid>5748</sourceid>
+					</alertitem>
+				
+				
+					<alertitem>
+						<pluginid>10021</pluginid>
+						<alertRef>10021</alertRef>
+						<alert>X-Content-Type-Options Header Missing</alert>
+						<name>X-Content-Type-Options Header Missing</name>
+						<riskcode>1</riskcode>
+						<confidence>2</confidence>
+						<riskdesc>Faible (Moyen)</riskdesc>
+						<confidencedesc>Moyen</confidencedesc>
+						<desc>&lt;p&gt;The Anti-MIME-Sniffing header X-Content-Type-Options was not set to &apos;nosniff&apos;. This allows older versions of Internet Explorer and Chrome to perform MIME-sniffing on the response body, potentially causing the response body to be interpreted and displayed as a content type other than the declared content type. Current (early 2014) and legacy versions of Firefox will use the declared content type (if one is set), rather than performing MIME-sniffing.&lt;/p&gt;</desc>
+						<instances>
+							
+								<instance>
+									<uri>http://localhost:8081/login</uri>
+									<nodeName>http://localhost:8081/login</nodeName>
+									<method>GET</method>
+									<param>x-content-type-options</param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo>This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.
+At &quot;High&quot; threshold this scan rule will not alert on client or server error responses.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/login?error=Pseudo%20ou%20mot%20de%20passe%20incorrect.</uri>
+									<nodeName>http://localhost:8081/login (error)</nodeName>
+									<method>GET</method>
+									<param>x-content-type-options</param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo>This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.
+At &quot;High&quot; threshold this scan rule will not alert on client or server error responses.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/login.html</uri>
+									<nodeName>http://localhost:8081/login.html</nodeName>
+									<method>GET</method>
+									<param>x-content-type-options</param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo>This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.
+At &quot;High&quot; threshold this scan rule will not alert on client or server error responses.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/register.html</uri>
+									<nodeName>http://localhost:8081/register.html</nodeName>
+									<method>GET</method>
+									<param>x-content-type-options</param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo>This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.
+At &quot;High&quot; threshold this scan rule will not alert on client or server error responses.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/style.css</uri>
+									<nodeName>http://localhost:8081/style.css</nodeName>
+									<method>GET</method>
+									<param>x-content-type-options</param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo>This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.
+At &quot;High&quot; threshold this scan rule will not alert on client or server error responses.</otherinfo>
+								</instance>
+							
+						</instances>
+						<count>5</count>
+						<systemic>true</systemic>
+						<solution>&lt;p&gt;Ensure that the application/web server sets the Content-Type header appropriately, and that it sets the X-Content-Type-Options header to &apos;nosniff&apos; for all web pages.&lt;/p&gt;&lt;p&gt;If possible, ensure that the end user uses a standards-compliant and modern web browser that does not perform MIME-sniffing at all, or that can be directed by the web application/web server to not perform MIME-sniffing.&lt;/p&gt;</solution>
+						<otherinfo>&lt;p&gt;This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.&lt;/p&gt;&lt;p&gt;At &quot;High&quot; threshold this scan rule will not alert on client or server error responses.&lt;/p&gt;</otherinfo>
+						<reference>&lt;p&gt;https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/compatibility/gg622941(v=vs.85)&lt;/p&gt;&lt;p&gt;https://owasp.org/www-community/Security_Headers&lt;/p&gt;</reference>
+						<cweid>693</cweid>
+						<wascid>15</wascid>
+						<sourceid>5752</sourceid>
+					</alertitem>
+				
+				
+					<alertitem>
+						<pluginid>10111</pluginid>
+						<alertRef>10111</alertRef>
+						<alert>Authentication Request Identified</alert>
+						<name>Authentication Request Identified</name>
+						<riskcode>0</riskcode>
+						<confidence>3</confidence>
+						<riskdesc>Pour information (Haut)</riskdesc>
+						<confidencedesc>Haut</confidencedesc>
+						<desc>&lt;p&gt;The given request has been identified as an authentication request. The &apos;Other Info&apos; field contains a set of key=value lines which identify any relevant fields. If the request is in a context which has an Authentication Method set to &quot;Auto-Detect&quot; then this rule will change the authentication to match the request identified.&lt;/p&gt;</desc>
+						<instances>
+							
+								<instance>
+									<uri>http://localhost:8081/login</uri>
+									<nodeName>http://localhost:8081/login ()(password,username)</nodeName>
+									<method>POST</method>
+									<param>username</param>
+									<attack></attack>
+									<evidence>password</evidence>
+									<otherinfo>userParam=username
+userValue=ZAP
+passwordParam=password
+referer=http://localhost:8081/login</otherinfo>
+								</instance>
+							
+						</instances>
+						<count>1</count>
+						<systemic>false</systemic>
+						<solution>&lt;p&gt;This is an informational alert rather than a vulnerability and so there is nothing to fix.&lt;/p&gt;</solution>
+						<otherinfo>&lt;p&gt;userParam=username&lt;/p&gt;&lt;p&gt;userValue=ZAP&lt;/p&gt;&lt;p&gt;passwordParam=password&lt;/p&gt;&lt;p&gt;referer=http://localhost:8081/login&lt;/p&gt;</otherinfo>
+						<reference>&lt;p&gt;https://www.zaproxy.org/docs/desktop/addons/authentication-helper/auth-req-id/&lt;/p&gt;</reference>
+						<cweid>-1</cweid>
+						<wascid>-1</wascid>
+						<sourceid>5756</sourceid>
+					</alertitem>
+				
+				
+					<alertitem>
+						<pluginid>10027</pluginid>
+						<alertRef>10027</alertRef>
+						<alert>Information Disclosure - Suspicious Comments</alert>
+						<name>Information Disclosure - Suspicious Comments</name>
+						<riskcode>0</riskcode>
+						<confidence>2</confidence>
+						<riskdesc>Pour information (Moyen)</riskdesc>
+						<confidencedesc>Moyen</confidencedesc>
+						<desc>&lt;p&gt;The response appears to contain suspicious comments which may help an attacker.&lt;/p&gt;</desc>
+						<instances>
+							
+								<instance>
+									<uri>http://localhost:8081/</uri>
+									<nodeName>http://localhost:8081/</nodeName>
+									<method>GET</method>
+									<param></param>
+									<attack></attack>
+									<evidence>user</evidence>
+									<otherinfo>The following pattern was used: \bUSER\b and was detected in likely comment: &quot;&lt;!-- The user info and logout button could be added here dynamically with JS, 
+             but for simplicity, we keep the HTML&quot;, see evidence field for the suspicious comment/snippet.</otherinfo>
+								</instance>
+							
+						</instances>
+						<count>1</count>
+						<systemic>false</systemic>
+						<solution>&lt;p&gt;Remove all comments that return information that may help an attacker and fix any underlying problems they refer to.&lt;/p&gt;</solution>
+						<otherinfo>&lt;p&gt;The following pattern was used: \bUSER\b and was detected in likely comment: &quot;&lt;!-- The user info and logout button could be added here dynamically with JS, &lt;/p&gt;&lt;p&gt;             but for simplicity, we keep the HTML&quot;, see evidence field for the suspicious comment/snippet.&lt;/p&gt;</otherinfo>
+						<reference></reference>
+						<cweid>615</cweid>
+						<wascid>13</wascid>
+						<sourceid>6618</sourceid>
+					</alertitem>
+				
+				
+					<alertitem>
+						<pluginid>10109</pluginid>
+						<alertRef>10109</alertRef>
+						<alert>Modern Web Application</alert>
+						<name>Modern Web Application</name>
+						<riskcode>0</riskcode>
+						<confidence>2</confidence>
+						<riskdesc>Pour information (Moyen)</riskdesc>
+						<confidencedesc>Moyen</confidencedesc>
+						<desc>&lt;p&gt;The application appears to be a modern web application. If you need to explore it automatically then the Ajax Spider may well be more effective than the standard one.&lt;/p&gt;</desc>
+						<instances>
+							
+								<instance>
+									<uri>http://localhost:8081/</uri>
+									<nodeName>http://localhost:8081/</nodeName>
+									<method>GET</method>
+									<param></param>
+									<attack></attack>
+									<evidence>&lt;a id=&quot;downloadLink&quot; href=&quot;#&quot; target=&quot;_blank&quot;&gt;&lt;/a&gt;</evidence>
+									<otherinfo>Links have been found that do not have traditional href attributes, which is an indication that this is a modern web application.</otherinfo>
+								</instance>
+							
+						</instances>
+						<count>1</count>
+						<systemic>true</systemic>
+						<solution>&lt;p&gt;This is an informational alert and so no changes are required.&lt;/p&gt;</solution>
+						<otherinfo>&lt;p&gt;Links have been found that do not have traditional href attributes, which is an indication that this is a modern web application.&lt;/p&gt;</otherinfo>
+						<reference></reference>
+						<cweid>-1</cweid>
+						<wascid>-1</wascid>
+						<sourceid>6618</sourceid>
+					</alertitem>
+				
+				
+					<alertitem>
+						<pluginid>10112</pluginid>
+						<alertRef>10112</alertRef>
+						<alert>Session Management Response Identified</alert>
+						<name>Session Management Response Identified</name>
+						<riskcode>0</riskcode>
+						<confidence>2</confidence>
+						<riskdesc>Pour information (Moyen)</riskdesc>
+						<confidencedesc>Moyen</confidencedesc>
+						<desc>&lt;p&gt;The given response has been identified as containing a session management token. The &apos;Other Info&apos; field contains a set of header tokens that can be used in the Header Based Session Management Method. If the request is in a context which has a Session Management Method set to &quot;Auto-Detect&quot; then this rule will change the session management to use the tokens identified.&lt;/p&gt;</desc>
+						<instances>
+							
+								<instance>
+									<uri>http://localhost:8081/login</uri>
+									<nodeName>http://localhost:8081/login ()(password,username)</nodeName>
+									<method>POST</method>
+									<param>session</param>
+									<attack></attack>
+									<evidence>session</evidence>
+									<otherinfo>cookie:session</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8081/login</uri>
+									<nodeName>http://localhost:8081/login ()(password,username)</nodeName>
+									<method>POST</method>
+									<param>session</param>
+									<attack></attack>
+									<evidence>session</evidence>
+									<otherinfo>cookie:session</otherinfo>
+								</instance>
+							
+						</instances>
+						<count>2</count>
+						<systemic>false</systemic>
+						<solution>&lt;p&gt;This is an informational alert rather than a vulnerability and so there is nothing to fix.&lt;/p&gt;</solution>
+						<otherinfo>&lt;p&gt;cookie:session&lt;/p&gt;</otherinfo>
+						<reference>&lt;p&gt;https://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id/&lt;/p&gt;</reference>
+						<cweid>-1</cweid>
+						<wascid>-1</wascid>
+						<sourceid>6617</sourceid>
+					</alertitem>
+				
+			</alerts>
+		</site>
+	
+	
+		<insights>
+			
+				<insight>
+					<level>Moyen</level>
+					<reason>Exceeded Low</reason>
+					<site></site>
+					<key>insight.memory.usage</key>
+					<description>Percentage of memory used</description>
+					<statistic>81</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Faible</level>
+					<reason>Avertissement</reason>
+					<site></site>
+					<key>insight.log.error</key>
+					<description>ZAP errors logged - see the zap.log file for details</description>
+					<statistic>15</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Faible</level>
+					<reason>Avertissement</reason>
+					<site></site>
+					<key>insight.log.warn</key>
+					<description>ZAP warnings logged - see the zap.log file for details</description>
+					<statistic>2</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://127.0.0.1:55113</site>
+					<key>insight.code.2xx</key>
+					<description>Percentage of responses with status code 2xx</description>
+					<statistic>100</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://127.0.0.1:55113</site>
+					<key>insight.endpoint.ctype.image/png</key>
+					<description>Percentage of endpoints with content type image/png</description>
+					<statistic>33</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://127.0.0.1:55113</site>
+					<key>insight.endpoint.ctype.text/css</key>
+					<description>Percentage of endpoints with content type text/css</description>
+					<statistic>11</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://127.0.0.1:55113</site>
+					<key>insight.endpoint.ctype.text/html</key>
+					<description>Percentage of endpoints with content type text/html</description>
+					<statistic>44</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://127.0.0.1:55113</site>
+					<key>insight.endpoint.ctype.text/javascript</key>
+					<description>Percentage of endpoints with content type text/javascript</description>
+					<statistic>11</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://127.0.0.1:55113</site>
+					<key>insight.endpoint.method.GET</key>
+					<description>Percentage of endpoints with method GET</description>
+					<statistic>100</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://127.0.0.1:55113</site>
+					<key>insight.endpoint.total</key>
+					<description>Count of total endpoints</description>
+					<statistic>9</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://192.168.0.28:8000</site>
+					<key>insight.code.2xx</key>
+					<description>Percentage of responses with status code 2xx</description>
+					<statistic>51</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://192.168.0.28:8000</site>
+					<key>insight.code.3xx</key>
+					<description>Percentage of responses with status code 3xx</description>
+					<statistic>33</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Exceeded Low</reason>
+					<site>http://192.168.0.28:8000</site>
+					<key>insight.code.4xx</key>
+					<description>Percentage of responses with status code 4xx</description>
+					<statistic>11</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://192.168.0.28:8000</site>
+					<key>insight.code.5xx</key>
+					<description>Percentage of responses with status code 5xx</description>
+					<statistic>2</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://192.168.0.28:8000</site>
+					<key>insight.endpoint.ctype.application/javascript</key>
+					<description>Percentage of endpoints with content type application/javascript</description>
+					<statistic>5</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://192.168.0.28:8000</site>
+					<key>insight.endpoint.ctype.application/json</key>
+					<description>Percentage of endpoints with content type application/json</description>
+					<statistic>10</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://192.168.0.28:8000</site>
+					<key>insight.endpoint.ctype.text/css</key>
+					<description>Percentage of endpoints with content type text/css</description>
+					<statistic>5</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://192.168.0.28:8000</site>
+					<key>insight.endpoint.ctype.text/html</key>
+					<description>Percentage of endpoints with content type text/html</description>
+					<statistic>78</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://192.168.0.28:8000</site>
+					<key>insight.endpoint.method.GET</key>
+					<description>Percentage of endpoints with method GET</description>
+					<statistic>84</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://192.168.0.28:8000</site>
+					<key>insight.endpoint.method.POST</key>
+					<description>Percentage of endpoints with method POST</description>
+					<statistic>15</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://192.168.0.28:8000</site>
+					<key>insight.endpoint.total</key>
+					<description>Count of total endpoints</description>
+					<statistic>19</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://192.168.0.28:8000</site>
+					<key>insight.response.slow</key>
+					<description>Percentage of slow responses</description>
+					<statistic>1</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://localhost:8081</site>
+					<key>insight.code.2xx</key>
+					<description>Percentage of responses with status code 2xx</description>
+					<statistic>59</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://localhost:8081</site>
+					<key>insight.code.3xx</key>
+					<description>Percentage of responses with status code 3xx</description>
+					<statistic>31</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Exceeded Low</reason>
+					<site>http://localhost:8081</site>
+					<key>insight.code.4xx</key>
+					<description>Percentage of responses with status code 4xx</description>
+					<statistic>7</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://localhost:8081</site>
+					<key>insight.code.5xx</key>
+					<description>Percentage of responses with status code 5xx</description>
+					<statistic>1</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://localhost:8081</site>
+					<key>insight.endpoint.ctype.application/json</key>
+					<description>Percentage of endpoints with content type application/json</description>
+					<statistic>11</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://localhost:8081</site>
+					<key>insight.endpoint.ctype.image/png</key>
+					<description>Percentage of endpoints with content type image/png</description>
+					<statistic>5</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://localhost:8081</site>
+					<key>insight.endpoint.ctype.text/css</key>
+					<description>Percentage of endpoints with content type text/css</description>
+					<statistic>5</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://localhost:8081</site>
+					<key>insight.endpoint.ctype.text/html</key>
+					<description>Percentage of endpoints with content type text/html</description>
+					<statistic>70</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://localhost:8081</site>
+					<key>insight.endpoint.ctype.text/javascript</key>
+					<description>Percentage of endpoints with content type text/javascript</description>
+					<statistic>5</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://localhost:8081</site>
+					<key>insight.endpoint.method.GET</key>
+					<description>Percentage of endpoints with method GET</description>
+					<statistic>82</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://localhost:8081</site>
+					<key>insight.endpoint.method.POST</key>
+					<description>Percentage of endpoints with method POST</description>
+					<statistic>17</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>http://localhost:8081</site>
+					<key>insight.endpoint.total</key>
+					<description>Count of total endpoints</description>
+					<statistic>17</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>https://content-signature-2.cdn.mozilla.net</site>
+					<key>insight.code.2xx</key>
+					<description>Percentage of responses with status code 2xx</description>
+					<statistic>100</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>https://content-signature-2.cdn.mozilla.net</site>
+					<key>insight.endpoint.ctype.binary/octet-stream</key>
+					<description>Percentage of endpoints with content type binary/octet-stream</description>
+					<statistic>100</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>https://content-signature-2.cdn.mozilla.net</site>
+					<key>insight.endpoint.method.GET</key>
+					<description>Percentage of endpoints with method GET</description>
+					<statistic>100</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>https://content-signature-2.cdn.mozilla.net</site>
+					<key>insight.endpoint.total</key>
+					<description>Count of total endpoints</description>
+					<statistic>1</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>https://firefox-settings-attachments.cdn.mozilla.net</site>
+					<key>insight.code.2xx</key>
+					<description>Percentage of responses with status code 2xx</description>
+					<statistic>100</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>https://firefox-settings-attachments.cdn.mozilla.net</site>
+					<key>insight.endpoint.ctype.text/plain</key>
+					<description>Percentage of endpoints with content type text/plain</description>
+					<statistic>100</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>https://firefox-settings-attachments.cdn.mozilla.net</site>
+					<key>insight.endpoint.method.GET</key>
+					<description>Percentage of endpoints with method GET</description>
+					<statistic>100</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>https://firefox-settings-attachments.cdn.mozilla.net</site>
+					<key>insight.endpoint.total</key>
+					<description>Count of total endpoints</description>
+					<statistic>6</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>https://firefox-settings-attachments.cdn.mozilla.net</site>
+					<key>insight.response.slow</key>
+					<description>Percentage of slow responses</description>
+					<statistic>20</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>https://firefox.settings.services.mozilla.com</site>
+					<key>insight.code.2xx</key>
+					<description>Percentage of responses with status code 2xx</description>
+					<statistic>100</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>https://firefox.settings.services.mozilla.com</site>
+					<key>insight.endpoint.ctype.application/json</key>
+					<description>Percentage of endpoints with content type application/json</description>
+					<statistic>100</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>https://firefox.settings.services.mozilla.com</site>
+					<key>insight.endpoint.method.GET</key>
+					<description>Percentage of endpoints with method GET</description>
+					<statistic>100</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>https://firefox.settings.services.mozilla.com</site>
+					<key>insight.endpoint.total</key>
+					<description>Count of total endpoints</description>
+					<statistic>1</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Pour information</reason>
+					<site>https://firefox.settings.services.mozilla.com</site>
+					<key>insight.response.slow</key>
+					<description>Percentage of slow responses</description>
+					<statistic>100</statistic>
+				</insight>
+			
+		</insights>
+	
+</OWASPZAPReport>
