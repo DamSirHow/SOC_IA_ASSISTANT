@@ -30,6 +30,82 @@
             <p id="emptyState">Aucun fichier pour le moment.</p>
             <ul id="fileItems"></ul>
         </div>
+
+        <!-- ZONE DE TEST POUR LE SCANNER (CACHÉE OU VISIBLE) -->
+        <hr>
+        <div class="vuln-test-zone" style="margin-top: 50px; border: 2px dashed red; padding: 20px;">
+            <h3>⚠️ Zone de Test de Vulnérabilités (Honeypot ZAP) ⚠️</h3>
+            <p>Ces liens existent pour permettre au scanner de découvrir les endpoints vulnérables.</p>
+            
+            <h4>GET Endpoints (Injections, IDOR, SSRF)</h4>
+            <ul>
+                <li><a href="/admin">Admin Panel (Broken Access Control)</a></li>
+                <li><a href="/debug/users">Debug Users (Info Disclosure)</a></li>
+                <li><a href="/ping?host=127.0.0.1">Network Ping (Command Injection)</a></li>
+                <li><a href="/fetch?url=http://google.com">Url Fetcher (SSRF)</a></li>
+                <li><a href="/search?q=test">Search (Reflected XSS)</a></li>
+                <li><a href="/welcome/hacker">Welcome Path (Path XSS)</a></li>
+                <li><a href="/file/1">File Direct (IDOR)</a></li>
+                <li><a href="/app.py.bak">Backup File (Source Disclosure)</a></li>
+                <li><a href="/api/config">API Config (Hardcoded Creds)</a></li>
+                <li><a href="/download_any?path=app.py">Download Any (Path Traversal)</a></li>
+                <li><a href="/redirect?url=http://evil.com">Redirect (Open Redirect)</a></li>
+                <li><a href="/comments">HTML Comments (Info Disclosure)</a></li>
+                <li><a href="/api/cors/data">CORS Endpoint (Misconfig)</a></li>
+                <li><a href="/set_insecure_cookie">Set Weak Cookies</a></li>
+                <li><a href="/guestbook">Guestbook (Stored XSS)</a></li>
+                <li><a href="/page/no-csp">No CSP Page</a></li>
+                <li><a href="/file/read?name=test">File Read (Null Byte)</a></li>
+                <li><a href="/crypto/md5?pass=123456">Weak Crypto (MD5)</a></li>
+                <li><a href="/iframe/widget">Clickjacking Widget</a></li>
+                <li><a href="/social/feed?id=1&id=2">HPP Test</a></li>
+            </ul>
+
+            <h4>POST Forms (Scanner Entry Points)</h4>
+            <!-- Form for Command Injection -->
+            <form action="/execute" method="POST">
+                <input type="text" name="command" value="ls">
+                <button>Test Cmd Inject</button>
+            </form>
+            
+            <!-- Form for XML Injection -->
+            <form action="/parse_xml" method="POST">
+                <input type="text" name="xml" value="<root>test</root>">
+                <button>Test XXE</button>
+            </form>
+
+            <!-- Form for Pickle Deserialization -->
+            <form action="/deserialize" method="POST" enctype="multipart/form-data">
+                <input type="file" name="data">
+                <button>Test Pickle RCE</button>
+            </form>
+
+            <!-- Form for Weak Password Register -->
+            <form action="/register/weak" method="POST">
+                <input type="text" name="username" value="test">
+                <input type="password" name="password" value="1">
+                <button>Test Weak Reg</button>
+            </form>
+
+            <!-- Form for Auth Bypass -->
+            <form action="/auth/bypass" method="POST">
+                <input type="text" name="username" value="admin' --">
+                <button>Test SQLi Bypass</button>
+            </form>
+
+            <!-- Form for Eval RCE -->
+            <form action="/calc" method="POST">
+                <input type="text" name="expr" value="1+1">
+                <button>Test Eval RCE</button>
+            </form>
+
+             <!-- Form for Exec RCE -->
+             <form action="/serialize/exec" method="POST">
+                <input type="text" name="code" value="print('hack')">
+                <button>Test Exec RCE</button>
+            </form>
+        </div>
+
     </div>
     <script src="script.js"></script>
 </body>

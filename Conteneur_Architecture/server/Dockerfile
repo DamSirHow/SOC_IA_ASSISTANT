@@ -37,5 +37,6 @@ USER user
 # Exposer le port de l'application
 EXPOSE 8000
 
-# Lancer Flask en arrière-plan et garder bash interactif
-CMD ["sh", "-c", "python3 /home/user/app/app.py & bash"]
+# Lancer avec Gunicorn pour avoir des logs de type Apache (Common Log Format)
+# Access log vers fichier, Error log vers fichier (accessibles via volume partagé)
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--access-logfile", "/home/user/app/logs/access.log", "--error-logfile", "/home/user/app/logs/error.log", "--log-level", "debug", "app:app"]

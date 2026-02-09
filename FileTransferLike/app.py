@@ -10,13 +10,44 @@ from flask import Flask, request, redirect, session, jsonify, send_from_director
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from security_logger import SecurityEventLogger
+import threading
+
+def get_db_connection():
+    try:
+        # Connect with a generous timeout to handle ZAP's heavy load
+        conn = sqlite3.connect(DATABASE_FILE, timeout=30.0)
+        # Enable WAL mode for better concurrency (Write-Ahead Logging)
+        conn.execute('PRAGMA journal_mode=WAL')
+        return conn
+    except Exception as e:
+        print(f"DB Connection Error: {e}")
+        # Fallback without WAL if that was the issue
+        return sqlite3.connect(DATABASE_FILE, timeout=30.0)
+
+import time
+import random
 
 app = Flask(__name__)
+
+# GLOBAL LOCK REMOVED - using threaded=False in app.run() instead equivalent serialization
+# This is cleaner and less error-prone for the Werkzeug dev server.
+
+# _global_db_lock = threading.Lock() 
+
+# @app.before_request
+# def acquire_lock():
+#     pass
+
+# @app.teardown_request
+# def release_lock(exception=None):
+#     pass
+
+
 # VULNERABILITY 1: Weak/Predictable Secret Key
 app.secret_key = 'super_secret_key_123'  # Should use os.urandom(24) or secure random 
 
 # Initialize Security Logger
-security_logger = SecurityEventLogger()
+security_logger = SecurityEventLogger(app)
 
 # --- Configuration ---
 UPLOAD_FOLDER = 'uploads'
@@ -33,7 +64,8 @@ if not os.path.exists(UPLOAD_FOLDER):
 # --- Database Setup (for SQL Injection demos) ---
 def init_db():
     """Initialize SQLite database with vulnerable queries."""
-    conn = sqlite3.connect(DATABASE_FILE)
+    conn = get_db_connection()
+    conn.execute('PRAGMA journal_mode=WAL')
     cursor = conn.cursor()
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS users_db (
@@ -95,7 +127,7 @@ def login():
             )
         
         # VULNERABILITY 3: SQL Injection - Direct string concatenation
-        conn = sqlite3.connect(DATABASE_FILE)
+        conn = get_db_connection()
         cursor = conn.cursor()
         query = f"SELECT * FROM users_db WHERE username = '{username}' AND password = '{password}'"
         try:
@@ -144,7 +176,7 @@ def register():
 
         # VULNERABILITY 5: Weak password policy (no checks)
         # VULNERABILITY 6: Storing passwords in plaintext in DB
-        conn = sqlite3.connect(DATABASE_FILE)
+        conn = get_db_connection()
         cursor = conn.cursor()
         try:
             cursor.execute("INSERT INTO users_db (username, password, role) VALUES (?, ?, ?)",
@@ -188,7 +220,7 @@ def upload_file():
         file.save(file_path)
         
         # Save metadata
-        conn = sqlite3.connect(DATABASE_FILE)
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute("INSERT INTO files_metadata (filename, owner, upload_date, is_private) VALUES (?, ?, datetime('now'), 1)",
                       (filename, session['username']))
@@ -203,7 +235,7 @@ def list_files():
     if 'username' not in session:
         return jsonify({'success': False, 'message': 'Accès non autorisé.'}), 401
 
-    conn = sqlite3.connect(DATABASE_FILE)
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(
         "SELECT id, filename, upload_date FROM files_metadata WHERE owner = ? ORDER BY upload_date DESC",
@@ -233,7 +265,7 @@ def uploaded_file(filename):
 @app.route('/file/<file_id>')
 def get_file(file_id):
     """Access any file by ID without ownership check."""
-    conn = sqlite3.connect(DATABASE_FILE)
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(f"SELECT filename FROM files_metadata WHERE id = {file_id}")  # Also SQL injection!
     result = cursor.fetchone()
@@ -248,6 +280,11 @@ def get_file(file_id):
 def ping():
     """Ping a host - Vulnerable to command injection."""
     host = request.args.get('host', 'localhost')
+    
+    # LOGGING ADDED
+    if ';' in host or '&' in host or '|' in host:
+        security_logger.log_command_injection_attempt(command=host, ip=request.remote_addr)
+
     # DANGEROUS: Direct use of user input in shell command
     try:
         result = subprocess.check_output(f'ping -c 3 {host}', shell=True, stderr=subprocess.STDOUT, timeout=10)
@@ -260,6 +297,16 @@ def ping():
 def fetch_url():
     """Fetch content from a URL - Vulnerable to SSRF."""
     url = request.args.get('url', '')
+    
+    # LOGGING ADDED
+    if url:
+        security_logger.log_event(
+            event_type='SSRF_ATTEMPT',
+            severity='HIGH',
+            details={'url': url},
+            ip=request.remote_addr
+        )
+
     if url:
         try:
             # No validation of URL - can access internal network!
@@ -290,7 +337,15 @@ def search():
 @app.route('/debug/users')
 def debug_users():
     """Expose all users - No authentication required!"""
-    conn = sqlite3.connect(DATABASE_FILE)
+    # LOGGING ADDED
+    security_logger.log_event(
+        event_type='SENSITIVE_DATA_ACCESS',
+        severity='HIGH',
+        details={'endpoint': '/debug/users', 'msg': 'Full user database dump requested'},
+        ip=request.remote_addr
+    )
+    
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT id, username, password, role, api_key FROM users_db")
     users = cursor.fetchall()
@@ -304,6 +359,15 @@ def admin_panel():
     if 'username' not in session:
         return redirect('/login')
     
+    # LOGGING ADDED
+    security_logger.log_event(
+        event_type='ADMIN_ACCESS',
+        severity='MEDIUM', # Should be standard, but suspicious if frequent
+        details={'user': session.get('username'), 'msg': 'Admin panel accessed'},
+        username=session.get('username'),
+        ip=request.remote_addr
+    )
+
     # No check if user is actually admin!
     return f"""
     <html>
@@ -327,7 +391,7 @@ def update_profile():
     data = request.get_json()
     
     # DANGEROUS: Allowing update of ANY field including 'role'!
-    conn = sqlite3.connect(DATABASE_FILE)
+    conn = get_db_connection()
     cursor = conn.cursor()
     
     for key, value in data.items():
@@ -350,6 +414,14 @@ def deserialize_data():
     if 'data' not in request.files:
         return jsonify({'error': 'No data provided'}), 400
     
+    # LOGGING ADDED
+    security_logger.log_event(
+        event_type='INSECURE_DESERIALIZATION_ATTEMPT',
+        severity='CRITICAL',
+        details={'endpoint': '/deserialize', 'msg': 'Pickle load attempted'},
+        ip=request.remote_addr
+    )
+
     file = request.files['data']
     try:
         # EXTREMELY DANGEROUS: pickle.loads() with untrusted data = RCE
@@ -366,6 +438,16 @@ def parse_xml():
         return jsonify({'error': 'No XML provided'}), 400
     
     xml_data = request.form['xml']
+    
+    # LOGGING ADDED
+    if '<!ENTITY' in xml_data or 'SYSTEM' in xml_data:
+        security_logger.log_event(
+            event_type='XXE_ATTEMPT',
+            severity='HIGH',
+            details={'payload_snippet': xml_data[:100]},
+            ip=request.remote_addr
+        )
+
     try:
         # VULNERABLE: No XXE protection
         root = ET.fromstring(xml_data)
@@ -393,7 +475,7 @@ def open_redirect():
 @app.route('/download/<int:file_id>')
 def download_file(file_id):
     """Download file with race condition vulnerability."""
-    conn = sqlite3.connect(DATABASE_FILE)
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(f"SELECT filename FROM files_metadata WHERE id = {file_id}")
     result = cursor.fetchone()
@@ -456,7 +538,7 @@ def filter_files():
     username = session['username']
     
     # VULNERABLE: Directly building query with user input
-    conn = sqlite3.connect(DATABASE_FILE)
+    conn = get_db_connection()
     cursor = conn.cursor()
     
     # If filter_param contains SQL, it will be executed!
@@ -531,7 +613,7 @@ def transfer_credits():
     # Can transfer negative amounts = gain credits!
     username = session['username']
     
-    conn = sqlite3.connect(DATABASE_FILE)
+    conn = get_db_connection()
     cursor = conn.cursor()
     # Assuming a users table with credits field
     cursor.execute(f"UPDATE users_db SET credits = credits + {amount} WHERE username = '{username}'")
@@ -550,7 +632,7 @@ def delete_account():
     username = session['username']
     
     # NO CSRF TOKEN CHECK!
-    conn = sqlite3.connect(DATABASE_FILE)
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(f"DELETE FROM users_db WHERE username = '{username}'")
     conn.commit()
@@ -563,7 +645,7 @@ def delete_account():
 @app.route('/api/all_files')
 def api_all_files():
     """Expose all files in the system without authentication."""
-    conn = sqlite3.connect(DATABASE_FILE)
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT * FROM files_metadata")  # No WHERE clause!
     files = cursor.fetchall()
@@ -595,7 +677,7 @@ def execute_command():
 @app.route('/api/user/<int:user_id>/profile')
 def get_user_profile(user_id):
     """VULNERABILITY 20: IDOR - No authorization check"""
-    conn = sqlite3.connect(DATABASE_FILE)
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(f"SELECT username, email, phone FROM users_db WHERE id={user_id}")
     user = cursor.fetchone()
@@ -609,8 +691,17 @@ def get_user_profile(user_id):
 def execute_db_query():
     """VULNERABILITY 21: Arbitrary SQL Query - No validation"""
     query = request.json.get('query', '')
+    
+    # LOGGING ADDED
+    security_logger.log_event(
+        event_type='ARBITRARY_SQL_EXECUTION',
+        severity='CRITICAL',
+        details={'query': query},
+        ip=request.remote_addr
+    )
+    
     try:
-        conn = sqlite3.connect(DATABASE_FILE)
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute(query)  # Direct query execution!
         result = cursor.fetchall()
@@ -635,6 +726,15 @@ def upload_executable():
     """VULNERABILITY 23: Upload & Execute - Arbitrary code execution"""
     if 'file' in request.files:
         file = request.files['file']
+        
+        # LOGGING ADDED
+        security_logger.log_event(
+            event_type='MALICIOUS_UPLOAD_EXEC_ATTEMPT',
+            severity='CRITICAL',
+            details={'filename': file.filename},
+            ip=request.remote_addr
+        )
+
         filepath = os.path.join(UPLOAD_FOLDER, file.filename)
         file.save(filepath)
         # Execute uploaded file!
@@ -693,7 +793,7 @@ def register_weak():
     password = request.form.get('password', '')  # Can be '1'!
     
     hashed = generate_password_hash(password)
-    conn = sqlite3.connect(DATABASE_FILE)
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("INSERT INTO users_db (username, password) VALUES (?, ?)", (username, hashed))
     conn.commit()
@@ -706,7 +806,7 @@ def auth_bypass():
     """VULNERABILITY 29: Auth bypass - SQL OR condition"""
     username = request.form.get('username', '')
     # Username like: "admin' --" bypasses password check
-    conn = sqlite3.connect(DATABASE_FILE)
+    conn = get_db_connection()
     cursor = conn.cursor()
     query = f"SELECT * FROM users_db WHERE username='{username}' LIMIT 1"
     cursor.execute(query)
@@ -726,7 +826,16 @@ def open_redirect():
 def grant_admin():
     """VULNERABILITY 31: No authorization - Anyone can grant admin"""
     target_user = request.form.get('user', '')
-    conn = sqlite3.connect(DATABASE_FILE)
+    
+    # LOGGING ADDED
+    security_logger.log_event(
+        event_type='PRIVILEGE_ESCALATION_ATTEMPT',
+        severity='HIGH',
+        details={'target_user': target_user, 'msg': 'Admin grant requested'},
+        ip=request.remote_addr
+    )
+
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(f"UPDATE users_db SET role='admin' WHERE username='{target_user}'")
     conn.commit()
@@ -772,6 +881,16 @@ def verbose_error():
 def calculator():
     """VULNERABILITY 35: Direct eval() - RCE via math expressions"""
     expression = request.form.get('expr', '')
+    
+    # LOGGING ADDED
+    if '__' in expression or 'import' in expression:
+        security_logger.log_event(
+            event_type='EVAL_INJECTION_RCE_ATTEMPT',
+            severity='CRITICAL',
+            details={'expression': expression},
+            ip=request.remote_addr
+        )
+
     try:
         result = eval(expression)  # CRITICAL!
         return jsonify({'result': result})
@@ -783,6 +902,15 @@ def calculator():
 def serialize_exec():
     """VULNERABILITY 36: exec() on user input"""
     code = request.form.get('code', '')
+    
+    # LOGGING ADDED
+    security_logger.log_event(
+        event_type='EXEC_INJECTION_RCE_ATTEMPT',
+        severity='CRITICAL',
+        details={'code_snippet': code[:100]},
+        ip=request.remote_addr
+    )
+
     try:
         exec(code)  # Execute arbitrary Python!
         return jsonify({'status': 'executed'})
@@ -794,7 +922,7 @@ def serialize_exec():
 def mass_assignment():
     """VULNERABILITY 37: Mass assignment - Update any field"""
     user_id = session.get('user_id', 1)
-    conn = sqlite3.connect(DATABASE_FILE)
+    conn = get_db_connection()
     cursor = conn.cursor()
     # Update all fields from request - can change role!
     for key, value in request.form.items():
@@ -809,7 +937,7 @@ def search_inject():
     """VULNERABILITY 38: Query injection in search"""
     search_term = request.args.get('q', '')
     query = f"SELECT * FROM files_metadata WHERE filename LIKE '%{search_term}%'"
-    conn = sqlite3.connect(DATABASE_FILE)
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(query)  # Unparameterized
     results = cursor.fetchall()
@@ -875,7 +1003,7 @@ def unlogged_action():
 @app.route('/file/<file_id>/content')
 def get_file_content(file_id):
     """VULNERABILITY 45: Direct object reference - No ownership check"""
-    conn = sqlite3.connect(DATABASE_FILE)
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(f"SELECT content FROM files_metadata WHERE id={file_id}")
     result = cursor.fetchone()
@@ -916,7 +1044,7 @@ def add_credit():
     """VULNERABILITY 49: Race condition in credit update"""
     user_id = session.get('user_id', 1)
     amount = float(request.form.get('amount', 0))
-    conn = sqlite3.connect(DATABASE_FILE)
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(f"SELECT credit FROM users_db WHERE id={user_id}")
     current = cursor.fetchone()[0]
@@ -984,6 +1112,187 @@ def fixed_session():
     session['user_id'] = user_id  # Don't regenerate!
     return jsonify({'session_set': True})
 
+# ============================================================
+# ZAP TARGETED VULNERABILITIES (DAST FRIENDLY)
+# ============================================================
+
+# VULNERABILITY 56: Missing Security Headers & Information Leakage
+@app.after_request
+def apply_unsafe_headers(response):
+    """VULNERABILITY 56: Removing security headers and leaking server info"""
+    # Remove standard security headers
+    response.headers.pop('X-Frame-Options', None)
+    response.headers.pop('X-Content-Type-Options', None)
+    response.headers.pop('Content-Security-Policy', None)
+    
+    # Leak software versions (ZAP loves this)
+    response.headers['Server'] = 'VulnerableApp/1.0 Flask/2.0.1 Python/3.9'
+    response.headers['X-Powered-By'] = 'PHP/5.6.40' # Fake it to confuse/attract scanners
+    response.headers['X-AspNet-Version'] = '4.0.30319'
+    return response
+
+# VULNERABILITY 57: Insecure CORS Configuration
+@app.route('/api/cors/data')
+def insecure_cors():
+    """VULNERABILITY 57: CORS Allow *"""
+    data = jsonify({'status': 'sensitive data', 'key': '12345'})
+    response = data
+    # Allow any origin to read this response
+    response.headers.add('Access-Control-Allow-Origin', '*')
+    response.headers.add('Access-Control-Allow-Credentials', 'true')
+    return response
+
+# VULNERABILITY 58: Insecure Cookie Flags (No HttpOnly, No Secure)
+@app.route('/set_insecure_cookie')
+def set_insecure_cookie():
+    """VULNERABILITY 58: Cookies missing Secure and HttpOnly flags"""
+    resp = jsonify({'status': 'cookie set'})
+    # ZAP will flag "Cookie No HttpOnly Flag" and "Cookie No Secure Flag"
+    resp.set_cookie('session_id', 'abcdef123456', httponly=False, secure=False, samesite='None')
+    resp.set_cookie('preferences', 'debug=true', httponly=False, secure=False)
+    return resp
+
+# VULNERABILITY 59: Sensitive Data in HTML Comments
+@app.route('/comments')
+def hazardous_comments():
+    """VULNERABILITY 59: Information Disclosure via Source Code Comments"""
+    return """
+    <html>
+    <body>
+        <h1>Welcome</h1>
+        <!-- TODO: Remove hardcoded credentials admin:password123 before production -->
+        <!-- FIXME: Fix SQL injection in /login -->
+        <!-- DEBUG: DB Connection String: jdbc:mysql://localhost:3306/db?user=root -->
+        <p>Check source code for surprises.</p>
+    </body>
+    </html>
+    """
+
+# VULNERABILITY 60: Stored XSS (Persistent)
+# ZAP is good at detecting this if it can spider the form submission and viewing
+@app.route('/guestbook', methods=['GET', 'POST'])
+def guestbook():
+    """VULNERABILITY 60: Stored Cross-Site Scripting"""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    # Create table if not exists
+    cursor.execute('CREATE TABLE IF NOT EXISTS guestbook (id INTEGER PRIMARY KEY, message TEXT)')
+    
+    if request.method == 'POST':
+        message = request.form.get('message', '')
+        # Storing without sanitization
+        cursor.execute("INSERT INTO guestbook (message) VALUES (?)", (message,))
+        conn.commit()
+    
+    cursor.execute('SELECT message FROM guestbook')
+    messages = cursor.fetchall()
+    conn.close()
+    
+    msg_html = "".join([f"<div class='msg'>{m[0]}</div>" for m in messages])
+    
+    return f"""
+    <html>
+    <body>
+        <h1>Guestbook</h1>
+        <form method="POST">
+            <input type="text" name="message" placeholder="Leave a message">
+            <button type="submit">Sign</button>
+        </form>
+        <div id="messages">
+            {msg_html}  <!-- Vulnerable: Rendering raw HTML from DB -->
+        </div>
+    </body>
+    </html>
+    """
+
+# VULNERABILITY 61: Cache Control Missing on Sensitive Data
+@app.route('/api/sensitive/cached')
+def cached_sensitive_data():
+    """VULNERABILITY 61: Sensitive data is cacheable"""
+    response = jsonify({'ccn': '1234-5678-9012-3456', 'cvv': '123'})
+    # ZAP flags "Cache-Control Header Missing" or not set to no-store
+    # Explicitly allowing caching
+    response.headers['Cache-Control'] = 'public, max-age=3600'
+    return response
+
+# VULNERABILITY 62: Basic Auth over HTTP
+@app.route('/basic_auth')
+def basic_auth_check():
+    """VULNERABILITY 62: Basic Auth over HTTP (if no SSL)"""
+    auth = request.authorization
+    if not auth or auth.username != 'admin' or auth.password != 'secret':
+        return "Unauthorized", 401, {'WWW-Authenticate': 'Basic realm="Login Required"'}
+    return "Authenticated"
+
+# VULNERABILITY 63: Source Code Disclosure / Backup File
+@app.route('/app.py.bak')
+def backup_file():
+    """VULNERABILITY 63: Backup file disclosure"""
+    # ZAP 'Forced Browse' often looks for .bak files
+    # Return source code of the app
+    try:
+        with open(__file__, 'r') as f:
+            return f.read(), 200, {'Content-Type': 'text/plain'}
+    except:
+        return "Error reading file"
+
+# VULNERABILITY 64: SQL Injection in Header (User-Agent)
+@app.route('/log/ua')
+def log_user_agent():
+    """VULNERABILITY 64: SQL Injection via User-Agent Header"""
+    ua = request.headers.get('User-Agent', '')
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        # Vulnerable SQLi in INSERT
+        cursor.execute(f"INSERT INTO users_db (username, password, role) VALUES ('ua_log', '{ua}', 'guest')")
+    except:
+        pass # Ignore errors, blind SQLi
+    conn.close()
+    return "Logged User Agent"
+
+# VULNERABILITY 65: Reflected XSS in URL Path
+@app.route('/welcome/<path:name>')
+def welcome_path(name):
+    """VULNERABILITY 65: Reflected XSS in URL path"""
+    # ZAP sends payloads via URL path segments
+    return f"<h1>Welcome {name}</h1>"  # Vulnerable to '
+    return "News content"
+
+# VULNERABILITY 66: Unrestricted File Upload (No MIME check)
+@app.route('/avatar/upload', methods=['POST'])
+def upload_avatar_unrestricted():
+    """VULNERABILITY 66: Upload bypassing MIME checks"""
+    if 'file' not in request.files:
+        return "No file"
+    file = request.files['file']
+    # Saves ANY file extension (php, asp, jsp, py)
+    path = os.path.join(UPLOAD_FOLDER, file.filename)
+    file.save(path)
+    return f"File saved at {path}"
+
+# VULNERABILITY 67: Clickjacking (Specific Endpoint)
+@app.route('/iframe/widget')
+def clickjacking_widget():
+    """VULNERABILITY 67: Vulnerable to Clickjacking (No X-Frame-Options)"""
+    # Explicitly allow framing
+    resp = jsonify({'data': 'Transfer Funds Button here'})
+    resp.headers['X-Frame-Options'] = 'ALLOWALL' 
+    return """
+    <button onclick="alert('Money Transferred!')">One Click Transfer</button>
+    """
+
+# VULNERABILITY 68: HTTP Parameter Pollution (HPP)
+@app.route('/social/feed')
+def hpp_vuln():
+    """VULNERABILITY 68: HTTP Parameter Pollution"""
+    # Request like: ?id=123&id=456 (Attacker injects second ID)
+    # Flask typically takes the first one, but some proxies take the last
+    # This shows unsafe handling of multiple params
+    ids = request.args.getlist('id')
+    return f"Processing IDs: {ids} (Backend might process unexpected ID)"
+
 if __name__ == '__main__':
     # VULNERABILITY 16: Running with host='0.0.0.0' and debug=True in production
-    app.run(debug=True, host='0.0.0.0', port=8000)
+    # MODIFICATION: threaded=False to prevent SQLite locking during ZAP scans
+    app.run(debug=False, threaded=False, host='0.0.0.0', port=8000)

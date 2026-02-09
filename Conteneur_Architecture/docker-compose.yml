@@ -19,6 +19,8 @@ services:
     environment:
       - FLASK_ENV=development
       - LOG_LEVEL=DEBUG
+    volumes:
+      - ./logs:/home/user/app/logs
 
   pc1:
     build: ./pc

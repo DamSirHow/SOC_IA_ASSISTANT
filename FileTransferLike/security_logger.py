@@ -25,7 +25,8 @@ class SecurityEventLogger:
         self._ensure_logger()
         
         # Créer le dossier des logs
-        log_dir = '/var/log/app'
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        log_dir = os.path.join(base_dir, 'logs')
         os.makedirs(log_dir, exist_ok=True)
         
         # Logger pour les événements de sécurité
@@ -33,7 +34,7 @@ class SecurityEventLogger:
         self.logger.setLevel(logging.INFO)
         
         # Handler pour fichier JSON
-        handler = logging.FileHandler(f'{log_dir}/security.json')
+        handler = logging.FileHandler(os.path.join(log_dir, 'security.json'))
         formatter = jsonlogger.JsonFormatter()
         handler.setFormatter(formatter)
         self.logger.addHandler(handler)
