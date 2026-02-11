@@ -12,6 +12,11 @@ services:
       context: ..
       dockerfile: Conteneur_Architecture/server/Dockerfile
     container_name: getmynote-server
+    cap_add:
+      - AUDIT_CONTROL
+      - AUDIT_READ
+      - AUDIT_WRITE
+      - SYSLOG
     ports:
       - "8081:8000"
     stdin_open: true

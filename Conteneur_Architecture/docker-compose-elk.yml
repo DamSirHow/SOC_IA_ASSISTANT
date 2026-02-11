@@ -87,40 +87,12 @@ services:
       retries: 5
 
   # Filebeat - Collecte les logs du serveur
-  filebeat:
-    image: docker.elastic.co/beats/filebeat:7.14.0
-    container_name: filebeat
-    user: root
-    volumes:
-      - ./filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
-      - ./logs:/var/log/app:ro
-      - /var/log:/hostlog:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    environment:
-      - strict.perms=false
-    command: filebeat -e -strict.perms=false
-    depends_on:
-      - elasticsearch
-    networks:
-      - logging_net
+  # Le service filebeat est maintenant intégré directement dans le serveur "getmynote-server"
+  # pour une collecte locale plus fiable.
+  # filebeat: ... (supprimé)
 
   # Auditbeat - Monitore les événements système (équivalent Sysmon Linux)
-  # DISABLED: Auditbeat configuration issues - not critical for POC
-  # auditbeat:
-  #   image: docker.elastic.co/beats/auditbeat:7.14.0
-  #   container_name: auditbeat
-  #   user: root
-  #   cap_add:
-  #     - AUDIT_CONTROL
-  #     - AUDIT_READ
-  #   volumes:
-  #     - ./auditbeat.yml:/usr/share/auditbeat/auditbeat.yml:ro
-  #     - /var/run/docker.sock:/var/run/docker.sock:ro
-  #   command: auditbeat -e -strict.perms=false
-  #   depends_on:
-  #     - elasticsearch
-  #   networks:
-  #     - logging_net
+  # auditbeat: ... (supprimé)
 
   # SOC AI Assistant - Analyse les logs
   soc-ai:
