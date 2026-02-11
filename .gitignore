@@ -1,1 +1,8 @@
 venv/
+# Ignorer tous les fichiers de logs
+*.log
+logs/
+*/logs/
+
+# Ignorer les données Filebeat
+Conteneur_Architecture/logs/beats/
