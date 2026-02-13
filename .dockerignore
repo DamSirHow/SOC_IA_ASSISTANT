@@ -1,0 +1,40 @@
+# Logs générés par les conteneurs
+Conteneur_Architecture/logs/
+logs/
+
+# Fichiers temporaires
+*.log
+*.tmp
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Base de données
+*.db
+*.sqlite
+*.sqlite3
+
+# Environnements virtuels
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Git
+.git/
+.gitignore
+
+# Rapports de sécurité
+*ZAP-Report*.xml
+security_logs.json
+
+# Uploads
+uploads/
+FileTransferLike/uploads/

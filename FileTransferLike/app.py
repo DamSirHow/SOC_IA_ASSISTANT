@@ -86,6 +86,16 @@ def init_db():
         )
     ''')
     conn.commit()
+    
+    # Add default admin user if it doesn't exist
+    try:
+        admin_hash = generate_password_hash('admin')
+        cursor.execute('INSERT OR IGNORE INTO users_db (username, password, role) VALUES (?, ?, ?)', 
+                      ('admin', admin_hash, 'admin'))
+        conn.commit()
+    except Exception as e:
+        print(f"Admin user creation/check: {e}")
+    
     conn.close()
 
 init_db()

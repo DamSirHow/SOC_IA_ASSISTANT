@@ -1,11 +1,15 @@
-services:
+version: '3.8'
 
-  firewall:
-    build: ./fw
-    container_name: fw
-    cap_add:
-      - NET_ADMIN
-    network_mode: host
+networks:
+  # Réseau interne pour les services
+  vulnerable_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.25.0.0/16
+          gateway: 172.25.0.1
+
+services:
 
   server:
     build:
@@ -17,34 +21,51 @@ services:
       - AUDIT_READ
       - AUDIT_WRITE
       - SYSLOG
+    # Exposer les ports sur TOUTES les interfaces (accessible depuis réseau local)
     ports:
-      - "8081:8000"
+      - "8081:8000"        # Flask
+      - "2222:22"          # SSH
+      - "2121:21"          # FTP
+      - "2020:20"          # FTP data
+      - "8080:80"          # Apache
+      - "3307:3306"        # MySQL
+      - "2323:23"          # Telnet
+      - "5140:514"         # RSH
     stdin_open: true
     tty: true
     environment:
       - FLASK_ENV=development
       - LOG_LEVEL=DEBUG
+    networks:
+      vulnerable_network:
+        ipv4_address: 172.25.0.10
     volumes:
       - ./logs:/home/user/app/logs
 
   pc1:
     build: ./pc
     container_name: pc1
-    network_mode: host
+    networks:
+      vulnerable_network:
+        ipv4_address: 172.25.0.100
     stdin_open: true
     tty: true
 
   pc2:
     build: ./pc
     container_name: pc2
-    network_mode: host
+    networks:
+      vulnerable_network:
+        ipv4_address: 172.25.0.101
     stdin_open: true
     tty: true
 
   pc3:
     build: ./pc
     container_name: pc3
-    network_mode: host
+    networks:
+      vulnerable_network:
+        ipv4_address: 172.25.0.102
     stdin_open: true
     tty: true
 
@@ -52,10 +73,10 @@ services:
   soc-ai:
     image: python:3.11-slim
     container_name: soc-ai-assistant
-    network_mode: host
+    networks:
+      vulnerable_network:
+        ipv4_address: 172.25.0.200
     working_dir: /app
     command: ["sh", "-c", "pip install flask requests pandas scikit-learn && sleep infinity"]
     stdin_open: true
     tty: true
-
-

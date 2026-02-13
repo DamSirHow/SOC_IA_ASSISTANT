@@ -1,0 +1,925 @@
+{
+  "errors": [],
+  "generated_at": "2026-02-12T15:24:37Z",
+  "metrics": {
+    "./FileTransferLike/app.py": {
+      "CONFIDENCE.HIGH": 18,
+      "CONFIDENCE.LOW": 5,
+      "CONFIDENCE.MEDIUM": 21,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 8,
+      "SEVERITY.LOW": 13,
+      "SEVERITY.MEDIUM": 23,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 950,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "_totals": {
+      "CONFIDENCE.HIGH": 18,
+      "CONFIDENCE.LOW": 5,
+      "CONFIDENCE.MEDIUM": 21,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 8,
+      "SEVERITY.LOW": 13,
+      "SEVERITY.MEDIUM": 23,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 950,
+      "nosec": 0,
+      "skipped_tests": 0
+    }
+  },
+  "results": [
+    {
+      "code": "3 import sqlite3\n4 import subprocess\n5 import requests\n",
+      "col_offset": 0,
+      "end_col_offset": 17,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 78,
+        "link": "https://cwe.mitre.org/data/definitions/78.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Consider possible security implications associated with the subprocess module.",
+      "line_number": 4,
+      "line_range": [
+        4
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/blacklists/blacklist_imports.html#b404-import-subprocess",
+      "test_id": "B404",
+      "test_name": "blacklist"
+    },
+    {
+      "code": "5 import requests\n6 import pickle\n7 import tempfile\n",
+      "col_offset": 0,
+      "end_col_offset": 13,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 502,
+        "link": "https://cwe.mitre.org/data/definitions/502.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Consider possible security implications associated with pickle module.",
+      "line_number": 6,
+      "line_range": [
+        6
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/blacklists/blacklist_imports.html#b403-import-pickle",
+      "test_id": "B403",
+      "test_name": "blacklist"
+    },
+    {
+      "code": "7 import tempfile\n8 import xml.etree.ElementTree as ET\n9 from flask import Flask, request, redirect, session, jsonify, send_from_directory, render_template_string\n",
+      "col_offset": 0,
+      "end_col_offset": 34,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 20,
+        "link": "https://cwe.mitre.org/data/definitions/20.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Using xml.etree.ElementTree to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.etree.ElementTree with the equivalent defusedxml package, or make sure defusedxml.defuse_stdlib() is called.",
+      "line_number": 8,
+      "line_range": [
+        8
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/blacklists/blacklist_imports.html#b405-import-xml-etree",
+      "test_id": "B405",
+      "test_name": "blacklist"
+    },
+    {
+      "code": "46 # VULNERABILITY 1: Weak/Predictable Secret Key\n47 app.secret_key = 'super_secret_key_123'  # Should use os.urandom(24) or secure random \n48 \n",
+      "col_offset": 17,
+      "end_col_offset": 39,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: 'super_secret_key_123'",
+      "line_number": 47,
+      "line_range": [
+        47
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    },
+    {
+      "code": "131         cursor = conn.cursor()\n132         query = f\"SELECT * FROM users_db WHERE username = '{username}' AND password = '{password}'\"\n133         try:\n",
+      "col_offset": 18,
+      "end_col_offset": 59,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 132,
+      "line_range": [
+        132
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "269     cursor = conn.cursor()\n270     cursor.execute(f\"SELECT filename FROM files_metadata WHERE id = {file_id}\")  # Also SQL injection!\n271     result = cursor.fetchone()\n",
+      "col_offset": 21,
+      "end_col_offset": 68,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 270,
+      "line_range": [
+        270
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "289     try:\n290         result = subprocess.check_output(f'ping -c 3 {host}', shell=True, stderr=subprocess.STDOUT, timeout=10)\n291         return f\"<pre>{result.decode()}</pre>\"\n",
+      "col_offset": 17,
+      "end_col_offset": 111,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 78,
+        "link": "https://cwe.mitre.org/data/definitions/78.html"
+      },
+      "issue_severity": "HIGH",
+      "issue_text": "subprocess call with shell=True identified, security issue.",
+      "line_number": 290,
+      "line_range": [
+        290
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b602_subprocess_popen_with_shell_equals_true.html",
+      "test_id": "B602",
+      "test_name": "subprocess_popen_with_shell_equals_true"
+    },
+    {
+      "code": "397     for key, value in data.items():\n398         query = f\"UPDATE users_db SET {key} = '{value}' WHERE username = '{username}'\"\n399         cursor.execute(query)  # Also SQL injection!\n",
+      "col_offset": 18,
+      "end_col_offset": 38,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 398,
+      "line_range": [
+        398
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "427         # EXTREMELY DANGEROUS: pickle.loads() with untrusted data = RCE\n428         data = pickle.loads(file.read())\n429         return jsonify({'success': True, 'data': str(data)})\n",
+      "col_offset": 15,
+      "end_col_offset": 40,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 502,
+        "link": "https://cwe.mitre.org/data/definitions/502.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.",
+      "line_number": 428,
+      "line_range": [
+        428
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/blacklists/blacklist_calls.html#b301-pickle",
+      "test_id": "B301",
+      "test_name": "blacklist"
+    },
+    {
+      "code": "452         # VULNERABLE: No XXE protection\n453         root = ET.fromstring(xml_data)\n454         \n",
+      "col_offset": 15,
+      "end_col_offset": 38,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 20,
+        "link": "https://cwe.mitre.org/data/definitions/20.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Using xml.etree.ElementTree.fromstring to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.etree.ElementTree.fromstring with its defusedxml equivalent function or make sure defusedxml.defuse_stdlib() is called",
+      "line_number": 453,
+      "line_range": [
+        453
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/blacklists/blacklist_calls.html#b313-b320-xml-bad-elementtree",
+      "test_id": "B314",
+      "test_name": "blacklist"
+    },
+    {
+      "code": "479     cursor = conn.cursor()\n480     cursor.execute(f\"SELECT filename FROM files_metadata WHERE id = {file_id}\")\n481     result = cursor.fetchone()\n",
+      "col_offset": 21,
+      "end_col_offset": 68,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 480,
+      "line_range": [
+        480
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "501     # VULNERABLE: random is not cryptographically secure!\n502     token = ''.join(random.choice(string.ascii_letters) for _ in range(16))\n503     return jsonify({'token': token})\n",
+      "col_offset": 20,
+      "end_col_offset": 55,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 330,
+        "link": "https://cwe.mitre.org/data/definitions/330.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+      "line_number": 502,
+      "line_range": [
+        502
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/blacklists/blacklist_calls.html#b311-random",
+      "test_id": "B311",
+      "test_name": "blacklist"
+    },
+    {
+      "code": "510         'db_user': 'admin',\n511         'db_password': 'password123',  # Hardcoded password!\n512         'api_key': 'sk-1234567890abcdef',\n513         'aws_secret': 'AKIAIOSFODNN7EXAMPLE'\n514     }\n515     # No authentication required!\n516     return jsonify(config)\n517 \n",
+      "col_offset": 8,
+      "end_col_offset": 21,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: 'password123'",
+      "line_number": 511,
+      "line_range": [
+        509,
+        510,
+        511,
+        512,
+        513,
+        514
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    },
+    {
+      "code": "512         'api_key': 'sk-1234567890abcdef',\n513         'aws_secret': 'AKIAIOSFODNN7EXAMPLE'\n514     }\n515     # No authentication required!\n516     return jsonify(config)\n517 \n518 # VULNERABILITY 23: Unrestricted File Download (Directory Traversal)\n519 @app.route('/download_any')\n",
+      "col_offset": 8,
+      "end_col_offset": 20,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: 'AKIAIOSFODNN7EXAMPLE'",
+      "line_number": 513,
+      "line_range": [
+        509,
+        510,
+        511,
+        512,
+        513,
+        514
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    },
+    {
+      "code": "544     # If filter_param contains SQL, it will be executed!\n545     query = f\"SELECT * FROM files_metadata WHERE owner = '{username}' AND {filter_param.get('filter', '1=1')}\"\n546     \n",
+      "col_offset": 14,
+      "end_col_offset": 58,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 545,
+      "line_range": [
+        545
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "575     \"\"\"Encrypt with hardcoded IV - not actually secure.\"\"\"\n576     from Crypto.Cipher import AES\n577     import base64\n",
+      "col_offset": 4,
+      "end_col_offset": 33,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 327,
+        "link": "https://cwe.mitre.org/data/definitions/327.html"
+      },
+      "issue_severity": "HIGH",
+      "issue_text": "The pyCrypto library and its module AES are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+      "line_number": 576,
+      "line_range": [
+        576
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/blacklists/blacklist_imports.html#b413-import-pycrypto",
+      "test_id": "B413",
+      "test_name": "blacklist"
+    },
+    {
+      "code": "618     # Assuming a users table with credits field\n619     cursor.execute(f\"UPDATE users_db SET credits = credits + {amount} WHERE username = '{username}'\")\n620     conn.commit()\n",
+      "col_offset": 21,
+      "end_col_offset": 61,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 619,
+      "line_range": [
+        619
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "636     cursor = conn.cursor()\n637     cursor.execute(f\"DELETE FROM users_db WHERE username = '{username}'\")\n638     conn.commit()\n",
+      "col_offset": 21,
+      "end_col_offset": 60,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 637,
+      "line_range": [
+        637
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "670     try:\n671         result = subprocess.check_output(cmd, shell=True, stderr=subprocess.STDOUT, text=True)\n672         return jsonify({'result': result, 'status': 'success'})\n",
+      "col_offset": 17,
+      "end_col_offset": 94,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 78,
+        "link": "https://cwe.mitre.org/data/definitions/78.html"
+      },
+      "issue_severity": "HIGH",
+      "issue_text": "subprocess call with shell=True identified, security issue.",
+      "line_number": 671,
+      "line_range": [
+        671
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b602_subprocess_popen_with_shell_equals_true.html",
+      "test_id": "B602",
+      "test_name": "subprocess_popen_with_shell_equals_true"
+    },
+    {
+      "code": "681     cursor = conn.cursor()\n682     cursor.execute(f\"SELECT username, email, phone FROM users_db WHERE id={user_id}\")\n683     user = cursor.fetchone()\n",
+      "col_offset": 21,
+      "end_col_offset": 74,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 682,
+      "line_range": [
+        682
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "718     import random\n719     weak_token = random.randint(1000, 9999)  # 4-digit token!\n720     session['hijack_token'] = weak_token\n",
+      "col_offset": 17,
+      "end_col_offset": 43,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 330,
+        "link": "https://cwe.mitre.org/data/definitions/330.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+      "line_number": 719,
+      "line_range": [
+        719
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/blacklists/blacklist_calls.html#b311-random",
+      "test_id": "B311",
+      "test_name": "blacklist"
+    },
+    {
+      "code": "740         # Execute uploaded file!\n741         os.system(f'python3 {filepath}')\n742         return jsonify({'status': 'executed', 'file': filepath})\n",
+      "col_offset": 8,
+      "end_col_offset": 40,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 78,
+        "link": "https://cwe.mitre.org/data/definitions/78.html"
+      },
+      "issue_severity": "HIGH",
+      "issue_text": "Starting a process with a shell, possible injection detected, security issue.",
+      "line_number": 741,
+      "line_range": [
+        741
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b605_start_process_with_a_shell.html",
+      "test_id": "B605",
+      "test_name": "start_process_with_a_shell"
+    },
+    {
+      "code": "751     # Log without sanitization\n752     with open('/tmp/app_debug.log', 'a') as f:\n753         f.write(f\"PASSWORD: {password}\\n\")\n",
+      "col_offset": 14,
+      "end_col_offset": 34,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 377,
+        "link": "https://cwe.mitre.org/data/definitions/377.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Probable insecure usage of temp file/directory.",
+      "line_number": 752,
+      "line_range": [
+        752
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b108_hardcoded_tmp_directory.html",
+      "test_id": "B108",
+      "test_name": "hardcoded_tmp_directory"
+    },
+    {
+      "code": "754         f.write(f\"API_KEY: {api_key}\\n\")\n755     return send_from_directory('/tmp', 'app_debug.log')\n756 \n",
+      "col_offset": 31,
+      "end_col_offset": 37,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 377,
+        "link": "https://cwe.mitre.org/data/definitions/377.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Probable insecure usage of temp file/directory.",
+      "line_number": 755,
+      "line_range": [
+        755
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b108_hardcoded_tmp_directory.html",
+      "test_id": "B108",
+      "test_name": "hardcoded_tmp_directory"
+    },
+    {
+      "code": "810     cursor = conn.cursor()\n811     query = f\"SELECT * FROM users_db WHERE username='{username}' LIMIT 1\"\n812     cursor.execute(query)\n",
+      "col_offset": 14,
+      "end_col_offset": 53,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 811,
+      "line_range": [
+        811
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "839     cursor = conn.cursor()\n840     cursor.execute(f\"UPDATE users_db SET role='admin' WHERE username='{target_user}'\")\n841     conn.commit()\n",
+      "col_offset": 21,
+      "end_col_offset": 70,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 840,
+      "line_range": [
+        840
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "849     pin = request.args.get('pin', '')\n850     secret_pin = '1234'\n851     import time\n",
+      "col_offset": 17,
+      "end_col_offset": 23,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: '1234'",
+      "line_number": 850,
+      "line_range": [
+        850
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    },
+    {
+      "code": "861     \"\"\"VULNERABILITY 33: Weak cipher - DES (deprecated)\"\"\"\n862     from Crypto.Cipher import DES\n863     key = b'12345678'  # Weak 8-byte key!\n",
+      "col_offset": 4,
+      "end_col_offset": 33,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 327,
+        "link": "https://cwe.mitre.org/data/definitions/327.html"
+      },
+      "issue_severity": "HIGH",
+      "issue_text": "The pyCrypto library and its module DES are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+      "line_number": 862,
+      "line_range": [
+        862
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/blacklists/blacklist_imports.html#b413-import-pycrypto",
+      "test_id": "B413",
+      "test_name": "blacklist"
+    },
+    {
+      "code": "864     plaintext = request.form.get('text', '')\n865     cipher = DES.new(key, DES.MODE_ECB)\n866     # This is deprecated and insecure\n",
+      "col_offset": 13,
+      "end_col_offset": 39,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 327,
+        "link": "https://cwe.mitre.org/data/definitions/327.html"
+      },
+      "issue_severity": "HIGH",
+      "issue_text": "Use of insecure cipher Crypto.Cipher.DES.new. Replace with a known secure cipher such as AES.",
+      "line_number": 865,
+      "line_range": [
+        865
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/blacklists/blacklist_calls.html#b304-b305-ciphers-and-modes",
+      "test_id": "B304",
+      "test_name": "blacklist"
+    },
+    {
+      "code": "894     try:\n895         result = eval(expression)  # CRITICAL!\n896         return jsonify({'result': result})\n",
+      "col_offset": 17,
+      "end_col_offset": 33,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 78,
+        "link": "https://cwe.mitre.org/data/definitions/78.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Use of possibly insecure function - consider using safer ast.literal_eval.",
+      "line_number": 895,
+      "line_range": [
+        895
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/blacklists/blacklist_calls.html#b307-eval",
+      "test_id": "B307",
+      "test_name": "blacklist"
+    },
+    {
+      "code": "914     try:\n915         exec(code)  # Execute arbitrary Python!\n916         return jsonify({'status': 'executed'})\n",
+      "col_offset": 8,
+      "end_col_offset": 18,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 78,
+        "link": "https://cwe.mitre.org/data/definitions/78.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Use of exec detected.",
+      "line_number": 915,
+      "line_range": [
+        915
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b102_exec_used.html",
+      "test_id": "B102",
+      "test_name": "exec_used"
+    },
+    {
+      "code": "928     for key, value in request.form.items():\n929         cursor.execute(f\"UPDATE users_db SET {key}='{value}' WHERE id={user_id}\")\n930     conn.commit()\n",
+      "col_offset": 25,
+      "end_col_offset": 45,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 929,
+      "line_range": [
+        929
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "938     search_term = request.args.get('q', '')\n939     query = f\"SELECT * FROM files_metadata WHERE filename LIKE '%{search_term}%'\"\n940     conn = get_db_connection()\n",
+      "col_offset": 14,
+      "end_col_offset": 65,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 939,
+      "line_range": [
+        939
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "953     # No HTTPS check - sent in plaintext!\n954     return jsonify({'auth': 'success', 'token': 'plaintext_token_123'})\n955 \n",
+      "col_offset": 39,
+      "end_col_offset": 46,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: 'plaintext_token_123'",
+      "line_number": 954,
+      "line_range": [
+        954
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    },
+    {
+      "code": "988     plaintext = request.form.get('text', '')\n989     from Crypto.Cipher import AES\n990     key = b'0123456789abcdef'\n",
+      "col_offset": 4,
+      "end_col_offset": 33,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 327,
+        "link": "https://cwe.mitre.org/data/definitions/327.html"
+      },
+      "issue_severity": "HIGH",
+      "issue_text": "The pyCrypto library and its module AES are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+      "line_number": 989,
+      "line_range": [
+        989
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/blacklists/blacklist_imports.html#b413-import-pycrypto",
+      "test_id": "B413",
+      "test_name": "blacklist"
+    },
+    {
+      "code": "1007     cursor = conn.cursor()\n1008     cursor.execute(f\"SELECT content FROM files_metadata WHERE id={file_id}\")\n1009     result = cursor.fetchone()\n",
+      "col_offset": 21,
+      "end_col_offset": 65,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 1008,
+      "line_range": [
+        1008
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "1048     cursor = conn.cursor()\n1049     cursor.execute(f\"SELECT credit FROM users_db WHERE id={user_id}\")\n1050     current = cursor.fetchone()[0]\n",
+      "col_offset": 21,
+      "end_col_offset": 58,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 1049,
+      "line_range": [
+        1049
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "1052     import time; time.sleep(0.1)\n1053     cursor.execute(f\"UPDATE users_db SET credit={current + amount} WHERE id={user_id}\")\n1054     conn.commit()\n",
+      "col_offset": 21,
+      "end_col_offset": 48,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 1053,
+      "line_range": [
+        1053
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "1073     password = request.args.get('pass', '')\n1074     hash_result = hashlib.md5(password.encode()).hexdigest()  # Deprecated!\n1075     return jsonify({'hash': hash_result})\n",
+      "col_offset": 18,
+      "end_col_offset": 48,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 327,
+        "link": "https://cwe.mitre.org/data/definitions/327.html"
+      },
+      "issue_severity": "HIGH",
+      "issue_text": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+      "line_number": 1074,
+      "line_range": [
+        1074
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b324_hashlib.html",
+      "test_id": "B324",
+      "test_name": "hashlib"
+    },
+    {
+      "code": "1081     # Will accept both HTTP and HTTPS\n1082     secret_data = \"confidential\"\n1083     return jsonify({'data': secret_data})\n",
+      "col_offset": 18,
+      "end_col_offset": 32,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: 'confidential'",
+      "line_number": 1082,
+      "line_range": [
+        1082
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    },
+    {
+      "code": "1222     auth = request.authorization\n1223     if not auth or auth.username != 'admin' or auth.password != 'secret':\n1224         return \"Unauthorized\", 401, {'WWW-Authenticate': 'Basic realm=\"Login Required\"'}\n",
+      "col_offset": 64,
+      "end_col_offset": 72,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: 'secret'",
+      "line_number": 1223,
+      "line_range": [
+        1223
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    },
+    {
+      "code": "1247         # Vulnerable SQLi in INSERT\n1248         cursor.execute(f\"INSERT INTO users_db (username, password, role) VALUES ('ua_log', '{ua}', 'guest')\")\n1249     except:\n",
+      "col_offset": 25,
+      "end_col_offset": 92,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 1248,
+      "line_range": [
+        1248
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "1248         cursor.execute(f\"INSERT INTO users_db (username, password, role) VALUES ('ua_log', '{ua}', 'guest')\")\n1249     except:\n1250         pass # Ignore errors, blind SQLi\n1251     conn.close()\n",
+      "col_offset": 4,
+      "end_col_offset": 12,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Try, Except, Pass detected.",
+      "line_number": 1249,
+      "line_range": [
+        1249,
+        1250
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b110_try_except_pass.html",
+      "test_id": "B110",
+      "test_name": "try_except_pass"
+    },
+    {
+      "code": "1297     # MODIFICATION: threaded=False to prevent SQLite locking during ZAP scans\n1298     app.run(debug=False, threaded=False, host='0.0.0.0', port=8000)\n",
+      "col_offset": 46,
+      "end_col_offset": 55,
+      "filename": "./FileTransferLike/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 605,
+        "link": "https://cwe.mitre.org/data/definitions/605.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible binding to all interfaces.",
+      "line_number": 1298,
+      "line_range": [
+        1298
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.3/plugins/b104_hardcoded_bind_all_interfaces.html",
+      "test_id": "B104",
+      "test_name": "hardcoded_bind_all_interfaces"
+    }
+  ]
+}
