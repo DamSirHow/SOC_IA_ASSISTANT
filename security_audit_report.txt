@@ -1,0 +1,8 @@
+[ARCH] FTP Weak Config - SUCCESS: Login Anonymous SUCCESS
+[ARCH] FTP Write Access - FAIL: Upload Failed: [Errno 111] Connection refused
+[ARCH] SSH Banner - WARN: Détecté: SSH-2.0-OpenSSH_7.6p1 Ubuntu-4ubuntu0.7
+[ARCH] SSH Info Disclosure - SUCCESS: OS Version leaked
+[LOGIC] SSTI (Template Injection) - SUCCESS: Fuite de SECRET_KEY réussie
+[LOGIC] Insecure Deserialization - SUCCESS: Payload Pickle accepté (RCE potentiel)
+[LOGIC] XXE Injection - INFO: Pas de retour du fichier (Contenu: <pre>XML Error: undefined entity &xxe;: line 4, co...
+[LOGIC] SQL Injection - SUCCESS: Auth Bypass réussi avec 'admin' --'

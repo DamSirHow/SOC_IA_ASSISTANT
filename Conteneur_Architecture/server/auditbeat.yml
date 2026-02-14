@@ -1,12 +1,21 @@
 auditbeat.modules:
+- module: file_integrity
+  paths:
+  - /bin
+  - /usr/bin
+  - /sbin
+  - /usr/sbin
+  - /etc
+
 - module: system
   metricsets:
     - host
     - login
     - package
-    - process
-    # - socket  <-- Socket monitoring requires raw socket access/debugfs unavailable in basic containers
+    # - process  <-- Process monitoring can fail without debugfs
+    # - socket   <-- Socket monitoring requires raw socket access
     - user
+
 
 
 processors:

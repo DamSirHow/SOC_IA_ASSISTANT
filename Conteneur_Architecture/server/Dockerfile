@@ -36,7 +36,16 @@ RUN apt-get update && apt-get install -y \
     openssh-server \
     apache2 \
     mysql-server \
+    gnupg2 \
     && rm -rf /var/lib/apt/lists/*
+
+# Installation des agents Elastic Beats (7.x)
+RUN curl -L -O https://artifacts.elastic.co/downloads/beats/filebeat/filebeat-7.14.0-amd64.deb && \
+    dpkg -i filebeat-7.14.0-amd64.deb && \
+    rm filebeat-7.14.0-amd64.deb && \
+    curl -L -O https://artifacts.elastic.co/downloads/beats/auditbeat/auditbeat-7.14.0-amd64.deb && \
+    dpkg -i auditbeat-7.14.0-amd64.deb && \
+    rm auditbeat-7.14.0-amd64.deb
 
 # Configurer systemd pour Docker
 RUN cd /lib/systemd/system/sysinit.target.wants/ && \
@@ -97,23 +106,6 @@ RUN chmod 777 /etc/passwd && \
     chmod 777 /etc/sudoers && \
     chmod 777 /var/log
 
-# Installer Filebeat et Auditbeat
-RUN curl -L -O https://artifacts.elastic.co/downloads/beats/filebeat/filebeat-7.14.0-amd64.deb && \
-    dpkg -i filebeat-7.14.0-amd64.deb && \
-    rm filebeat-7.14.0-amd64.deb && \
-    curl -L -O https://artifacts.elastic.co/downloads/beats/auditbeat/auditbeat-7.14.0-amd64.deb && \
-    dpkg -i auditbeat-7.14.0-amd64.deb && \
-    rm auditbeat-7.14.0-amd64.deb
-
-# Copier les configurations Beat
-COPY Conteneur_Architecture/server/filebeat.yml /etc/filebeat/filebeat.yml
-COPY Conteneur_Architecture/server/auditbeat.yml /etc/auditbeat/auditbeat.yml
-
-# Fixer les permissions (important pour ELK)
-RUN chmod 600 /etc/filebeat/filebeat.yml && \
-    chmod 600 /etc/auditbeat/auditbeat.yml && \
-    chown root:root /etc/filebeat/filebeat.yml /etc/auditbeat/auditbeat.yml
-
 # Créer le script d'entrée directement dans l'image
 RUN echo '#!/bin/bash' > /entrypoint.sh && \
     echo 'echo "[Entrypoint] Starting system services..."' >> /entrypoint.sh && \
@@ -141,14 +133,23 @@ RUN echo '#!/bin/bash' > /entrypoint.sh && \
     echo 'service apache2 start || echo "Apache2 failed"' >> /entrypoint.sh && \
     echo 'echo "[Entrypoint] Starting MySQL..."' >> /entrypoint.sh && \
     echo 'service mysql start || echo "MySQL failed"' >> /entrypoint.sh && \
+    
+    # Correction: Créer le dossier logs de Beats AVEC les bonnes permissions pour root
+    echo 'mkdir -p /home/user/app/logs/beats' >> /entrypoint.sh && \
+    echo 'chown root:root /home/user/app/logs/beats' >> /entrypoint.sh && \
+    
     echo 'echo "[Entrypoint] Starting Filebeat..."' >> /entrypoint.sh && \
-    echo 'filebeat -c /etc/filebeat/filebeat.yml > /home/user/app/logs/filebeat_stdout.log 2>&1 &' >> /entrypoint.sh && \
+    echo 'service filebeat start || echo "Filebeat failed"' >> /entrypoint.sh && \
     echo 'echo "[Entrypoint] Starting Auditbeat..."' >> /entrypoint.sh && \
-    echo 'auditbeat -c /etc/auditbeat/auditbeat.yml > /home/user/app/logs/auditbeat_stdout.log 2>&1 &' >> /entrypoint.sh && \
+    echo 'service auditbeat start || echo "Auditbeat failed"' >> /entrypoint.sh && \
+    
     echo 'touch /var/log/auth.log /var/log/syslog /var/log/kern.log' >> /entrypoint.sh && \
-    echo 'chmod 644 /var/log/auth.log /var/log/syslog /var/log/kern.log' >> /entrypoint.sh && \
+    
+    # Ajuster les logs applicatifs pour user
     echo 'mkdir -p /home/user/app/logs' >> /entrypoint.sh && \
-    echo 'chown -R user:user /home/user/app' >> /entrypoint.sh && \
+    echo 'chown -R user:user /home/user/app/logs' >> /entrypoint.sh && \
+    echo 'chown root:root /home/user/app/logs/beats' >> /entrypoint.sh && \
+
     echo 'echo "[Entrypoint] Starting Application (Gunicorn) as user..."' >> /entrypoint.sh && \
     echo 'exec runuser -u user -- gunicorn --bind 0.0.0.0:8000 --access-logfile /home/user/app/logs/gunicorn_access.log --error-logfile /home/user/app/logs/gunicorn_error.log --log-level debug app:app' >> /entrypoint.sh && \
     chmod +x /entrypoint.sh
@@ -156,6 +157,16 @@ RUN echo '#!/bin/bash' > /entrypoint.sh && \
 # Copier l'application vulnérable FileTransferLike
 WORKDIR /home/user/app
 COPY --chown=user:user FileTransferLike /home/user/app/
+
+# Copier les configurations Beats
+COPY Conteneur_Architecture/server/filebeat.yml /etc/filebeat/filebeat.yml
+COPY Conteneur_Architecture/server/auditbeat.yml /etc/auditbeat/auditbeat.yml
+
+# Ajuster les permissions des fichiers de config Beats (doivent appartenir à root et ne pas être inscriptibles par d'autres)
+RUN chmod 0644 /etc/filebeat/filebeat.yml && \
+    chown root:root /etc/filebeat/filebeat.yml && \
+    chmod 0644 /etc/auditbeat/auditbeat.yml && \
+    chown root:root /etc/auditbeat/auditbeat.yml
 
 # Créer les fichiers nécessaires s'ils n'existent pas et assurer les permissions
 RUN touch app.db users.json && \

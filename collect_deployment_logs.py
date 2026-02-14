@@ -8,7 +8,7 @@ from datetime import datetime
 TIMESTAMP = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOGS_DIR = os.path.join(BASE_DIR, "logs") # Global logs dir
-ARCH_LOGS_DIR = os.path.join(BASE_DIR, "Conteneur_Architecture", "logs")
+ARCH_LOGS_DIR = LOGS_DIR
 OUTPUT_DIR = os.path.join(LOGS_DIR, f"capture_{TIMESTAMP}")
 
 # Containers to capture
@@ -63,10 +63,6 @@ def capture_internal_logs(container_name, output_dir):
         ("messages", ["cat", "/var/log/messages"]), # Alpine
         ("kern_log", ["cat", "/var/log/kern.log"]),
         ("audit_log", ["cat", "/var/log/audit/audit.log"]),
-        ("filebeat_log", ["cat", "/home/user/app/logs/beats/filebeat"]),
-        ("auditbeat_log", ["cat", "/home/user/app/logs/beats/auditbeat"]),
-        ("filebeat_stdout", ["cat", "/home/user/app/logs/filebeat_stdout.log"]),
-        ("auditbeat_stdout", ["cat", "/home/user/app/logs/auditbeat_stdout.log"]),
         # Apache logs
         ("apache_access", ["cat", "/var/log/apache2/access.log"]),
         ("apache_error", ["cat", "/var/log/apache2/error.log"]),

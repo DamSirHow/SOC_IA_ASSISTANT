@@ -40,7 +40,7 @@ services:
       vulnerable_network:
         ipv4_address: 172.25.0.10
     volumes:
-      - ./logs:/home/user/app/logs
+      - ../logs:/home/user/app/logs
 
   pc1:
     build: ./pc
