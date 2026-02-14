@@ -89,9 +89,10 @@ def init_db():
     
     # Add default admin user if it doesn't exist
     try:
-        admin_hash = generate_password_hash('admin')
+        # VULNERABILITY FIX FOR LAB: Storing admin password in plaintext to match the vulnerable login logic
+        # admin_hash = generate_password_hash('admin') 
         cursor.execute('INSERT OR IGNORE INTO users_db (username, password, role) VALUES (?, ?, ?)', 
-                      ('admin', admin_hash, 'admin'))
+                      ('admin', 'admin', 'admin'))
         conn.commit()
     except Exception as e:
         print(f"Admin user creation/check: {e}")

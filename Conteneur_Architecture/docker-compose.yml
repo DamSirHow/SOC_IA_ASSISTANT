@@ -30,6 +30,12 @@ services:
       - "8080:80"          # Apache
       - "3307:3306"        # MySQL
       - "2323:23"          # Telnet
+      - "6379:6379"        # Redis
+      - "445:445"          # SMB
+      - "139:139"          # NetBIOS
+      - "69:69/udp"        # TFTP
+      - "3632:3632"        # DistCC
+      - "161:161/udp"      # SNMP
       - "5140:514"         # RSH
     stdin_open: true
     tty: true

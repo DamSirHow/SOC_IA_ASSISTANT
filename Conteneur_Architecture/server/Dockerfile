@@ -12,16 +12,22 @@ RUN echo "mysql-server mysql-server/root_password password " | debconf-set-selec
     echo "mysql-server-5.7 mysql-server/root_password password " | debconf-set-selections && \
     echo "mysql-server-5.7 mysql-server/root_password_again password " | debconf-set-selections
 
-# VULNERABILITÉ: Services avec vulnérabilités connues
-# OpenSSH CVE-2018-15473 (username enum), vsftpd CVE-2011-2189, Apache CVE-2017-9798
-RUN apt-get update && apt-get install -y \
+# VULNERABILITÉ: Version 1.0.1f de OpenSSL (Heartbleed CVE-2014-0160)
+# Note: Difficile d'installer exactement cette version sur 18.04, on simule via une vieille libssl
+# VULNERABILITÉ: Bash Shellshock (CVE-2014-6271)
+RUN apt-get update && apt-get install -y --allow-downgrades \
+    bash=4.4.18-2ubuntu1 \
     systemd \
+    systemd-sysv \
     systemd-sysv \
     python3 \
     python3-pip \
     vim \
     curl \
     git \
+    wget \
+    make \
+    gcc \
     iputils-ping \
     iproute2 \
     net-tools \
@@ -35,9 +41,32 @@ RUN apt-get update && apt-get install -y \
     rsh-server \
     openssh-server \
     apache2 \
+    libapache2-mod-wsgi-py3 \
     mysql-server \
+    samba \
+    redis-server \
+    tftpd-hpa \
+    netcat-traditional \
+    telnetd \
+    xinetd \
+    distcc \
+    snmp \
+    snmpd \
     gnupg2 \
     && rm -rf /var/lib/apt/lists/*
+
+# VULNERABILITÉ: Version 1.0.1f de OpenSSL (Heartbleed CVE-2014-0160)
+# Installation depuis les sources car impossible via apt sur 18.04
+RUN wget https://www.openssl.org/source/old/1.0.1/openssl-1.0.1f.tar.gz && \
+    tar -xvf openssl-1.0.1f.tar.gz && \
+    cd openssl-1.0.1f && \
+    ./config && make && make install_sw && \
+    ln -sf /usr/local/ssl/bin/openssl /usr/bin/openssl && \
+    cd .. && rm -rf openssl-1.0.1f*
+
+# VULNERABILITÉ: Bash Shellshock (Simulation) - CVE-2014-6271
+# On force l'export de variables vulnérables pour simuler l'état
+ENV BASH_ENV='() { :;}; echo "Vulnerable to Shellshock"'
 
 # Installation des agents Elastic Beats (7.x)
 RUN curl -L -O https://artifacts.elastic.co/downloads/beats/filebeat/filebeat-7.14.0-amd64.deb && \
@@ -106,6 +135,70 @@ RUN chmod 777 /etc/passwd && \
     chmod 777 /etc/sudoers && \
     chmod 777 /var/log
 
+# VULNERABILITÉ: Redis 5.0.3 ouvert à tous sans mot de passe
+# CVE-2015-4335, CVE-2018-11218, Exploitation RCE via Lua ou SSH key write
+RUN sed -i 's/^bind 127.0.0.1 ::1/bind 0.0.0.0/' /etc/redis/redis.conf && \
+    sed -i 's/^protected-mode yes/protected-mode no/' /etc/redis/redis.conf
+
+# VULNERABILITÉ: Samba avec SMBv1 (EternalBlue vuln) et partage inscriptible
+# CVE-2017-7494 (SambaCry)
+RUN echo "[global]" > /etc/samba/smb.conf && \
+    echo "   workgroup = WORKGROUP" >> /etc/samba/smb.conf && \
+    echo "   server string = Samba Server" >> /etc/samba/smb.conf && \
+    echo "   log file = /var/log/samba/log.%m" >> /etc/samba/smb.conf && \
+    echo "   max log size = 1000" >> /etc/samba/smb.conf && \
+    echo "   logging = file" >> /etc/samba/smb.conf && \
+    echo "   panic action = /usr/share/samba/panic-action %d" >> /etc/samba/smb.conf && \
+    echo "   server role = standalone server" >> /etc/samba/smb.conf && \
+    echo "   map to guest = Bad User" >> /etc/samba/smb.conf && \
+    echo "   min protocol = NT1" >> /etc/samba/smb.conf && \
+    echo "" >> /etc/samba/smb.conf && \
+    echo "[public]" >> /etc/samba/smb.conf && \
+    echo "   comment = Public Share" >> /etc/samba/smb.conf && \
+    echo "   path = /srv/samba/share" >> /etc/samba/smb.conf && \
+    echo "   browsable = yes" >> /etc/samba/smb.conf && \
+    echo "   guest ok = yes" >> /etc/samba/smb.conf && \
+    echo "   read only = no" >> /etc/samba/smb.conf && \
+    echo "   create mask = 0777" >> /etc/samba/smb.conf && \
+    mkdir -p /srv/samba/share && \
+    chmod 777 /srv/samba/share
+
+# VULNERABILITÉ: TFTP ouvert en lecture/écriture
+# CVE-2018-1111 (si un exploit DHCP proxy), fuite de configuration
+RUN echo 'TFTP_USERNAME="tftp"' > /etc/default/tftpd-hpa && \
+    echo 'TFTP_DIRECTORY="/var/lib/tftpboot"' >> /etc/default/tftpd-hpa && \
+    echo 'TFTP_ADDRESS=":69"' >> /etc/default/tftpd-hpa && \
+    echo 'TFTP_OPTIONS="--secure --create"' >> /etc/default/tftpd-hpa && \
+    mkdir -p /var/lib/tftpboot && \
+    chmod 777 /var/lib/tftpboot
+
+# VULNERABILITÉ: Netcat avec option -e (backdoor facile)
+RUN update-alternatives --set nc /bin/nc.traditional
+
+# VULNERABILITÉ: DistCC (Distributed C Compiler) - RCE (CVE-2004-2687)
+# Port 3632 par défaut. Permet l'exécution de commandes arbitraires.
+RUN echo 'STARTDISTCC="true"' > /etc/default/distcc && \
+    echo 'ALLOWEDNETS="0.0.0.0/0"' >> /etc/default/distcc && \
+    echo 'LISTENER="0.0.0.0"' >> /etc/default/distcc
+
+# VULNERABILITÉ: Telnet (Backdoor Login) via xinetd
+# CVE très classique: protocole en clair, souvent backdooré sur les routeurs
+RUN echo "service telnet" > /etc/xinetd.d/telnet && \
+    echo "{" >> /etc/xinetd.d/telnet && \
+    echo "    flags       = REUSE" >> /etc/xinetd.d/telnet && \
+    echo "    socket_type = stream" >> /etc/xinetd.d/telnet && \
+    echo "    wait        = no" >> /etc/xinetd.d/telnet && \
+    echo "    user        = root" >> /etc/xinetd.d/telnet && \
+    echo "    server      = /usr/sbin/in.telnetd" >> /etc/xinetd.d/telnet && \
+    echo "    log_on_failure += USERID" >> /etc/xinetd.d/telnet && \
+    echo "    disable     = no" >> /etc/xinetd.d/telnet && \
+    echo "}" >> /etc/xinetd.d/telnet
+
+# VULNERABILITÉ: SNMP Community 'public' (Information Disclosure)
+# CVE-1999-0517
+RUN echo "rocommunity public 0.0.0.0/0" > /etc/snmp/snmpd.conf && \
+    echo "agentaddress udp:161" >> /etc/snmp/snmpd.conf
+
 # Créer le script d'entrée directement dans l'image
 RUN echo '#!/bin/bash' > /entrypoint.sh && \
     echo 'echo "[Entrypoint] Starting system services..."' >> /entrypoint.sh && \
@@ -116,11 +209,20 @@ RUN echo '#!/bin/bash' > /entrypoint.sh && \
     echo '    echo "[Entrypoint] Starting systemd-journald..."' >> /entrypoint.sh && \
     echo '    /lib/systemd/systemd-journald &' >> /entrypoint.sh && \
     echo '    sleep 2' >> /entrypoint.sh && \
+    # Correction: Créer le lien symbolique /dev/log vers le socket journald pour que les applis puissent logger
+    echo '    if [ -S /run/systemd/journal/dev-log ]; then' >> /entrypoint.sh && \
+    echo '        rm -f /dev/log' >> /entrypoint.sh && \
+    echo '        ln -s /run/systemd/journal/dev-log /dev/log' >> /entrypoint.sh && \
+    echo '    fi' >> /entrypoint.sh && \
     echo 'fi' >> /entrypoint.sh && \
-    echo 'if [ -x /usr/sbin/rsyslogd ]; then' >> /entrypoint.sh && \
-    echo '    echo "[Entrypoint] Starting rsyslog..."' >> /entrypoint.sh && \
-    echo '    rsyslogd' >> /entrypoint.sh && \
-    echo 'fi' >> /entrypoint.sh && \
+    # Modification: Ne pas lancer rsyslogd s'il prend le dessus sur journald, ou le configurer pour coexister.
+    # Pour avoir journalctl fonctionnel, il faut que journald ait /dev/log.
+    # Dans ce lab, on peut désactiver rsyslog (journald suffit et est plus moderne) ou le laisser écouter ailleurs.
+    # On va commenter rsyslog pour laisser journald gérer les logs (et donc journalctl fonctionnera).
+    # echo 'if [ -x /usr/sbin/rsyslogd ]; then' >> /entrypoint.sh && \
+    # echo '    echo "[Entrypoint] Starting rsyslog..."' >> /entrypoint.sh && \
+    # echo '    rsyslogd' >> /entrypoint.sh && \
+    # echo 'fi' >> /entrypoint.sh && \
     echo 'if [ -x /usr/sbin/auditd ]; then' >> /entrypoint.sh && \
     echo '    echo "[Entrypoint] Starting auditd..."' >> /entrypoint.sh && \
     echo '    service auditd start || echo "[Entrypoint] Warning: Failed to start auditd"' >> /entrypoint.sh && \
@@ -129,9 +231,23 @@ RUN echo '#!/bin/bash' > /entrypoint.sh && \
     echo '/usr/sbin/sshd' >> /entrypoint.sh && \
     echo 'echo "[Entrypoint] Starting FTP..."' >> /entrypoint.sh && \
     echo 'service vsftpd start || echo "FTP failed"' >> /entrypoint.sh && \
+    echo 'echo "[Entrypoint] Starting Redis..."' >> /entrypoint.sh && \
+    echo 'service redis-server start || echo "Redis failed"' >> /entrypoint.sh && \
+    echo 'echo "[Entrypoint] Starting Samba..."' >> /entrypoint.sh && \
+    echo 'service smbd start || echo "Samba SMBD failed"' >> /entrypoint.sh && \
+    echo 'service nmbd start || echo "Samba NMBD failed"' >> /entrypoint.sh && \
+    echo 'echo "[Entrypoint] Starting TFTP..."' >> /entrypoint.sh && \
+    echo 'service tftpd-hpa start || echo "TFTP failed"' >> /entrypoint.sh && \
+    echo 'echo "[Entrypoint] Starting DistCC..."' >> /entrypoint.sh && \
+    echo 'service distcc start || echo "DistCC failed"' >> /entrypoint.sh && \
+    echo 'echo "[Entrypoint] Starting SNMP..."' >> /entrypoint.sh && \
+    echo 'service snmpd start || echo "SNMP failed"' >> /entrypoint.sh && \
+    echo 'echo "[Entrypoint] Starting Xinetd (Telnet)..."' >> /entrypoint.sh && \
+    echo 'service xinetd start || echo "Xinetd failed"' >> /entrypoint.sh && \
     echo 'echo "[Entrypoint] Starting Apache2..."' >> /entrypoint.sh && \
-    echo 'service apache2 start || echo "Apache2 failed"' >> /entrypoint.sh && \
-    echo 'echo "[Entrypoint] Starting MySQL..."' >> /entrypoint.sh && \
+    # service apache2 start || echo "Apache2 failed"' >> /entrypoint.sh && \
+    # Apache est lancé via foreground à la fin, pas comme service détaché ici
+    echo 'service mysql start || echo "MySQL failed"' >> /entrypoint.sh && \
     echo 'service mysql start || echo "MySQL failed"' >> /entrypoint.sh && \
     
     # Correction: Créer le dossier logs de Beats AVEC les bonnes permissions pour root
@@ -150,8 +266,10 @@ RUN echo '#!/bin/bash' > /entrypoint.sh && \
     echo 'chown -R user:user /home/user/app/logs' >> /entrypoint.sh && \
     echo 'chown root:root /home/user/app/logs/beats' >> /entrypoint.sh && \
 
-    echo 'echo "[Entrypoint] Starting Application (Gunicorn) as user..."' >> /entrypoint.sh && \
-    echo 'exec runuser -u user -- gunicorn --bind 0.0.0.0:8000 --access-logfile /home/user/app/logs/gunicorn_access.log --error-logfile /home/user/app/logs/gunicorn_error.log --log-level debug app:app' >> /entrypoint.sh && \
+    echo 'echo "[Entrypoint] Starting Application (Apache WSGI)..."' >> /entrypoint.sh && \
+    # exec runuser -u user -- gunicorn --bind 0.0.0.0:8000 --access-logfile /home/user/app/logs/gunicorn_access.log --error-logfile /home/user/app/logs/gunicorn_error.log --log-level debug app:app' >> /entrypoint.sh && \
+    # On reste en root pour apachectl, qui lancera ses workers
+    echo 'exec apachectl -D FOREGROUND' >> /entrypoint.sh && \
     chmod +x /entrypoint.sh
 
 # Copier l'application vulnérable FileTransferLike
@@ -161,6 +279,11 @@ COPY --chown=user:user FileTransferLike /home/user/app/
 # Copier les configurations Beats
 COPY Conteneur_Architecture/server/filebeat.yml /etc/filebeat/filebeat.yml
 COPY Conteneur_Architecture/server/auditbeat.yml /etc/auditbeat/auditbeat.yml
+
+# Copier la configuration Apache WSGI
+COPY Conteneur_Architecture/server/apache-flask.conf /etc/apache2/sites-available/000-default.conf
+RUN a2enmod wsgi && \
+    echo "Listen 8000" >> /etc/apache2/ports.conf
 
 # Ajuster les permissions des fichiers de config Beats (doivent appartenir à root et ne pas être inscriptibles par d'autres)
 RUN chmod 0644 /etc/filebeat/filebeat.yml && \

@@ -1,8 +1,49 @@
-[ARCH] FTP Weak Config - SUCCESS: Login Anonymous SUCCESS
-[ARCH] FTP Write Access - FAIL: Upload Failed: [Errno 111] Connection refused
-[ARCH] SSH Banner - WARN: Détecté: SSH-2.0-OpenSSH_7.6p1 Ubuntu-4ubuntu0.7
-[ARCH] SSH Info Disclosure - SUCCESS: OS Version leaked
-[LOGIC] SSTI (Template Injection) - SUCCESS: Fuite de SECRET_KEY réussie
-[LOGIC] Insecure Deserialization - SUCCESS: Payload Pickle accepté (RCE potentiel)
-[LOGIC] XXE Injection - INFO: Pas de retour du fichier (Contenu: <pre>XML Error: undefined entity &xxe;: line 4, co...
-[LOGIC] SQL Injection - SUCCESS: Auth Bypass réussi avec 'admin' --'
+[Infra-01][CVE-2004-2687] DistCC Daemon RCE - INFO: CRITICAL
+[Infra-02][CWE-306] Redis Unauthenticated Access - INFO: CRITICAL
+[Infra-05][CVE-2014-0160] OpenSSL Heartbleed (Simulated Context) - INFO: WARN
+[Infra-07][CVE-2017-0144] SMB Service Exposed (Check EternalBlue) - INFO: WARN
+[Infra-08][CWE-1188] SNMP Default Community (public) - INFO: WARN
+[1][CWE-798] Weak Secret Key - WARN: Detected in source (Whitebox)
+[10][CWE-78] RCE via /ping - INFO: CRITICAL
+[12][CWE-79] Reflected XSS in /search - INFO: SUCCESS
+[13][CWE-215] Debug Users Dump - INFO: CRITICAL
+[14][CWE-862] Admin Access Control Broken - INFO: CRITICAL
+[41][CWE-284] Admin Settings No Auth - INFO: WARN
+[15][CWE-915] PrivEsc via Mass Assignment - INFO: CRITICAL
+[16][CWE-200] Service Exposed on 0.0.0.0 - INFO: INFO
+[17][CWE-502] Pickle RCE Triggered - INFO: CRITICAL
+[21][CWE-89] Arbitrary SQL Execution - INFO: CRITICAL
+[22][CWE-798] Hardcoded Credentials in API - INFO: CRITICAL
+[23][CWE-434] Upload & Execute RCE - INFO: CRITICAL
+[25][CWE-918] SSRF Proxy Internal Access - INFO: CRITICAL
+[26][CWE-98] Local File Inclusion - INFO: CRITICAL
+[30][CWE-601] Open Redirect Confirmed - INFO: SUCCESS
+[31][CWE-269] Admin Grant Endpoint Exposed - INFO: CRITICAL
+[32][CWE-208] Timing Attack Endpoint Responded (0.003s) - INFO: INFO
+[33][CWE-327] Weak Crypto Primitives - INFO: WARN
+[35][CWE-95] Eval Injection Confirmed - INFO: CRITICAL
+[36][CWE-95] Exec Injection Confirmed - INFO: CRITICAL
+[39][CWE-319] Plaintext Auth Endpoint Active - INFO: WARN
+[40][CWE-602] Client Side Validation Bypassed - INFO: SUCCESS
+[44][CWE-778] Sensitive Action Unlogged - INFO: INFO
+[46][CWE-74] JSON Injection via string concat - INFO: SUCCESS
+[48][CWE-1021] Missing CSP Header - INFO: INFO
+[49][CWE-362] Race Condition Attack Sent - INFO: INFO
+[50][CWE-626] Null Byte Injection Success - INFO: SUCCESS
+[54][CWE-190] Negative Result Allowed (Math) - INFO: INFO
+[55][CWE-384] Session ID Fixed - INFO: WARN
+[59][CWE-200] Info Leak via Comments - INFO: INFO
+[60][CWE-79] Stored XSS Confirmed - INFO: CRITICAL
+[65][CWE-79] Reflected Path XSS - INFO: SUCCESS
+[68][CWE-235] HTTP Parameter Pollution - INFO: INFO
+[27][CWE-470] Arbitrary Library Import - INFO: CRITICAL
+[29][CWE-89] Auth Bypass via Parameter - INFO: CRITICAL
+[34][CWE-209] Verbose Stack Trace - INFO: INFO
+[43][CWE-327] Weak Encryption Mode (ECB) - INFO: WARN
+[51][CWE-328] Weak Hashing Algo (MD5) - INFO: WARN
+[56][CWE-693] Missing Global Security Headers - INFO: INFO
+[57][CWE-942] Insecure CORS Config (*) - INFO: WARN
+[58][CWE-614] Insecure Cookies Set (HttpOnly/Secure missing) - INFO: INFO
+[61][CWE-525] Sensitive Data Cached - INFO: WARN
+[64][CWE-89] SQLi in User-Agent Triggered - INFO: INFO
+[66][CWE-434] Avatar Upload Bypassed Content-Type - INFO: CRITICAL

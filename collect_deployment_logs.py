@@ -53,9 +53,9 @@ def capture_internal_logs(container_name, output_dir):
         # Tentative journalctl (peut ne pas fonctionner si systemd n'est pas PID 1)
         ("journalctl_all", ["journalctl", "--no-pager", "-n", "1000", "--no-hostname"]),
         ("journalctl_kernel", ["journalctl", "-k", "--no-pager", "-n", "500", "--no-hostname"]),
-        ("journalctl_auth", ["journalctl", "-t", "sshd", "-t", "sudo", "--no-pager", "-n", "200", "--no-hostname"]),
-        ("journalctl_apache", ["journalctl", "-t", "apache2", "--no-pager", "-n", "200", "--no-hostname"]),
-        ("journalctl_mysql", ["journalctl", "-t", "mysql", "--no-pager", "-n", "200", "--no-hostname"]),
+        ("journalctl_auth", ["journalctl", "-t", "sshd", "-t", "sudo", "-t", "su", "--no-pager", "-n", "200", "--no-hostname"]),
+        ("journalctl_apache", ["journalctl", "-t", "apache2", "-t", "httpd", "--no-pager", "-n", "200", "--no-hostname"]),
+        ("journalctl_mysql", ["journalctl", "-t", "mysql", "-t", "mysqld", "--no-pager", "-n", "200", "--no-hostname"]),
         ("journalctl_errors", ["journalctl", "-p", "err", "--no-pager", "-n", "300", "--no-hostname"]),
         # Logs traditionnels /var/log
         ("auth_log", ["cat", "/var/log/auth.log"]),
@@ -77,6 +77,9 @@ def capture_internal_logs(container_name, output_dir):
         ("flask_app", ["cat", "/home/user/app/logs/flask.log"]),
         ("gunicorn_access", ["cat", "/home/user/app/logs/gunicorn_access.log"]),
         ("gunicorn_error", ["cat", "/home/user/app/logs/gunicorn_error.log"]),
+        # Beats logs
+        ("filebeat_log", ["cat", "/home/user/app/logs/beats/filebeat"]),
+        ("auditbeat_stdout", ["cat", "/home/user/app/logs/beats/auditbeat"]),
     ]
 
 

@@ -4,6 +4,41 @@
 
 ## Liste des Vulnérabilités Implémentées
 
+### 15. **DistCC RCE** (CVE-2004-2687)
+- **Localisation**: Port 3632 ouvert sur le conteneur
+- **Impact**: Exécution de code à distance (RCE) sans authentification
+- **Exploitation**: Utilisation du protocole DistCC pour exécuter des commandes shell arbitraires sur le serveur de compilation.
+
+### 16. **Redis Non Protégé** (CWE-306)
+- **Localisation**: Port 6379 sans mot de passe
+- **Impact**: Accès complet à la base de données, possibilité d'écriture de fichiers (SSH keys/Cron)
+- **Exploitation**: Connexion directe via client Redis ou Telnet, commande `CONFIG SET` pour écrire des fichiers ou `FLUSHALL`.
+
+### 17. **Samba SMBv1** (CVE-2017-0144 / EternalBlue)
+- **Localisation**: Port 445 avec protocole NT1 (SMBv1) activé
+- **Impact**: RCE critique (WannaCry vector), DoS
+- **Exploitation**: Exploits de corruption de mémoire SMBv1 buffer overflow.
+
+### 18. **SNMP Public Community** (CWE-160)
+- **Localisation**: Port 161/UDP, communauté 'public'
+- **Impact**: Divulgation d'informations système (OS, processus, interfaces)
+- **Exploitation**: `snmpwalk -v 2c -c public target_ip` pour énumérer la configuration système.
+
+### 19. **Telnet (Texte Clair)** (CWE-319)
+- **Localisation**: Port 23
+- **Impact**: Sniffing d'identifiants, pas de chiffrement
+- **Exploitation**: Interception de trafic réseau (Wireshark) pour voler les logins.
+
+### 20. **Heartbleed** (CVE-2014-0160)
+- **Localisation**: OpenSSL 1.0.1f compilé manuellement
+- **Impact**: Fuite de mémoire serveur (clés privées, sessions)
+- **Exploitation**: Envoi de requête Heartbeat malformée pour lire 64KB de mémoire vive.
+
+### 21. **Shellshock** (CVE-2014-6271)
+- **Localisation**: Variable d'environnement injectée et bash vulnérable
+- **Impact**: Exécution de commandes via variables d'environnement
+- **Exploitation**: Injection de `() { :;}; echo vulnerable` dans les en-têtes HTTP ou variables SSH.
+
 ### 1. **Clé Secrète Faible** (CWE-798)
 - **Localisation**: `app.secret_key = 'super_secret_key_123'`
 - **Impact**: Prédiction de sessions, usurpation d'identité
