@@ -6,3 +6,4 @@ logs/
 
 # Ignorer les données Filebeat
 Conteneur_Architecture/logs/beats/
+.github/

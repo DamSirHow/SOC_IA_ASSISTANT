@@ -28,6 +28,15 @@ services:
       - "2121:21"          # FTP
       - "2020:20"          # FTP data
       - "8080:80"          # Apache
+      - "3632:3632"        # DistCC (CVE-2004-2687)
+      - "8009:8009"        # Tomcat AJP Ghostcat (CVE-2020-1938)
+      - "6379:6379"        # Redis Unprotected (CWE-306)
+      - "445:445"          # Samba SMBv1 (EternalBlue)
+      - "139:139"          # NetBIOS
+      - "6200:6200"        # VSFTPD Backdoor (CVE-2011-2523)
+      - "7001:7001"        # WebLogic Simulation
+      - "9200:9200"        # Elasticsearch Simulation
+      - "2323:23"          # Telnet (mapped to 2323 host)
       - "3307:3306"        # MySQL
       - "2323:23"          # Telnet
       - "6379:6379"        # Redis
