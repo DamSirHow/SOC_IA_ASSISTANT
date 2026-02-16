@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.env
+
+# Database
+data/cve_database.db
+data/chroma_db/
+data/cve_documents/
+
+# Logs
+data/logs/parsed_logs.json
+
+# Models
+models/*.gguf
+models/*.bin
+models/*.pkl
+models/*.encoders
+
+# Report
+reports/*
+
+# IDE
+.vscode/
+.vscode-server/

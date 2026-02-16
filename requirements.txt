@@ -1,0 +1,16 @@
+streamlit
+langchain
+langchain-community
+langchain-huggingface
+chromadb
+sentence-transformers
+faiss-cpu
+numpy
+pandas
+xgboost
+scikit-learn
+joblib
+requests
+pygrok
+plotly
+llama-cpp-python
