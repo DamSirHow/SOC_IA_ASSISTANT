@@ -1,8 +1,5 @@
-# 🔴 Vulnérabilités Intentionnelles - FileTransferLike
-
-⚠️ **ATTENTION**: Cette application contient des vulnérabilités INTENTIONNELLES à des fins de formation et de test SOC. **NE JAMAIS DÉPLOYER EN PRODUCTION**.
-
-Ce document recense toutes les failles implémentées dans l'application Flask (`app.py`) et l'infrastructure Docker (`Dockerfile`).
+# Vulnérabilités Intentionnelles - FileTransferLike
+ 
 
 ## 1. Vulnérabilités d'Infrastructure (Docker / Système)
 
@@ -123,23 +120,3 @@ Code source : `FileTransferLike/app.py`
 | **V68** | HTTP Parameter Pollution | `/social/feed` | Comportement indéfini lors de paramètres dupliqués. |
 
 ---
-
-## Scénarios d'Attaque Recommandés
-
-### 1. Scénario "Full Compromise"
-1. **Reconnaissance**: Scanner les ports (Nmap) -> Découverte Tomcat (8009) ou Web (8000).
-2. **Intrusion**: Utiliser Shellshock (Port 80) ou Tomcat Ghostcat pour RCE initial.
-3. **Persistance**: Créer un user backdoor via l'application Web (`/register`).
-4. **Pivot**: Utiliser le SSRF (`/fetch`) pour scanner le localhost et trouver le port Redis (6379).
-5. **Exfiltration**: Dumper la base de données via SQL Injection (`/login`).
-
-### 2. Scénario "Web Application" (OWASP Top 10)
-1. **Injection**: SQLi sur `/login`.
-2. **Auth**: Bruteforce sur `/login` ou création compte faible.
-3. **XSS**: Vol de session admin via `/search` (Reflected) ou `/guestbook` (Stored).
-4. **Désérialisation**: RCE via upload pickle sur `/deserialize`.
-5. **Composants**: Exploitation Struts2 ou bibliothèque Python vulnérable.
-
-### 3. Scénario "Réseau Interne"
-1. **Accès initial**: Via SMB (EternalBlue simulé) ou FTP Backdoor (port 6200).
-2. **Mouvement Latéral**: Utilisation de `distcc` pour compiler/exécuter du code sur les voisins.

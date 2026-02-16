@@ -1,70 +1,0 @@
-[Entrypoint] Starting system services...
-[Entrypoint] Starting systemd-journald...
-[Entrypoint] Starting SSH...
-[Entrypoint] Starting FTP...
- * Starting FTP server vsftpd       [80G [74G[ OK ]
-[Entrypoint] Starting Redis...
-Starting redis-server: redis-server.
-[Entrypoint] Starting Samba...
- * Starting SMB/CIFS daemon smbd       [80G [74G[ OK ]
- * Starting NetBIOS name server nmbd       [80G [74G[ OK ]
-[Entrypoint] Starting TFTP...
- * Starting HPA's tftpd in.tftpd       [80G [74G[ OK ]
-[Entrypoint] Starting DistCC...
- * Starting Distributed Compiler Daemon: distccd       [80G [74G[ OK ]
-[Entrypoint] Starting SNMP...
- * Starting SNMP services:       [80G [Entrypoint] Starting Xinetd (Telnet)...
- * Starting internet superserver xinetd       [80G [74G[ OK ]
-[Entrypoint] Starting Apache2...
- * Starting MySQL database server mysqld       [80G No directory, logging in with HOME=/
-[74G[ OK ]
- * Starting MySQL database server mysqld       [80G [74G[ OK ]
-[Entrypoint] Starting Filebeat...
-2026-02-14T15:16:08.355Z	INFO	instance/beat.go:665	Home path: [/usr/share/filebeat] Config path: [/etc/filebeat] Data path: [/var/lib/filebeat] Logs path: [/var/log/filebeat]
-2026-02-14T15:16:08.370Z	INFO	instance/beat.go:673	Beat ID: 36cf415b-bc6b-4991-8081-76596f84454a
-2026-02-14T15:16:08.371Z	INFO	[beat]	instance/beat.go:1014	Beat info	{"system_info": {"beat": {"path": {"config": "/etc/filebeat", "data": "/var/lib/filebeat", "home": "/usr/share/filebeat", "logs": "/var/log/filebeat"}, "type": "filebeat", "uuid": "36cf415b-bc6b-4991-8081-76596f84454a"}}}
-2026-02-14T15:16:08.371Z	INFO	[beat]	instance/beat.go:1023	Build info	{"system_info": {"build": {"commit": "e127fc31fc6c00fdf8649808f9421d8f8c28b5db", "libbeat": "7.14.0", "time": "2021-07-29T20:56:59.000Z", "version": "7.14.0"}}}
-2026-02-14T15:16:08.371Z	INFO	[beat]	instance/beat.go:1026	Go runtime info	{"system_info": {"go": {"os":"linux","arch":"amd64","max_procs":8,"version":"go1.16.6"}}}
-2026-02-14T15:16:08.371Z	INFO	[beat]	instance/beat.go:1030	Host info	{"system_info": {"host": {"architecture":"x86_64","boot_time":"2026-02-10T13:40:18Z","containerized":false,"name":"12187c686909","ip":["127.0.0.1/8","::1/128","172.25.0.10/16"],"kernel_version":"6.18.9-arch1-2","mac":["0a:54:51:23:7e:89"],"os":{"type":"linux","family":"debian","platform":"ubuntu","name":"Ubuntu","version":"18.04.6 LTS (Bionic Beaver)","major":18,"minor":4,"patch":6,"codename":"bionic"},"timezone":"UTC","timezone_offset_sec":0,"id":"b3df3e335d10415191b2276c3b255163"}}}
-2026-02-14T15:16:08.372Z	INFO	[beat]	instance/beat.go:1059	Process info	{"system_info": {"process": {"capabilities": {"inheritable":null,"permitted":["chown","dac_override","fowner","fsetid","kill","setgid","setuid","setpcap","net_bind_service","net_raw","sys_chroot","mknod","audit_write","audit_control","setfcap","syslog","audit_read"],"effective":["chown","dac_override","fowner","fsetid","kill","setgid","setuid","setpcap","net_bind_service","net_raw","sys_chroot","mknod","audit_write","audit_control","setfcap","syslog","audit_read"],"bounding":["chown","dac_override","fowner","fsetid","kill","setgid","setuid","setpcap","net_bind_service","net_raw","sys_chroot","mknod","audit_write","audit_control","setfcap","syslog","audit_read"],"ambient":null}, "cwd": "/", "exe": "/usr/share/filebeat/bin/filebeat", "name": "filebeat", "pid": 709, "ppid": 708, "seccomp": {"mode":"filter","no_new_privs":false}, "start_time": "2026-02-14T15:16:08.100Z"}}}
-2026-02-14T15:16:08.372Z	INFO	instance/beat.go:309	Setup Beat: filebeat; Version: 7.14.0
-2026-02-14T15:16:08.372Z	INFO	[file]	fileout/file.go:102	Initialized file output. path=/home/user/app/logs/beats/filebeat max_size_bytes=10240000 max_backups=7 permissions=-rw-r--r--
-2026-02-14T15:16:08.372Z	INFO	[publisher]	pipeline/module.go:113	Beat name: 12187c686909
-2026-02-14T15:16:08.374Z	WARN	beater/filebeat.go:178	Filebeat is unable to load the Ingest Node pipelines for the configured modules because the Elasticsearch output is not configured/enabled. If you have already loaded the Ingest Node pipelines or are using Logstash pipelines, you can ignore this warning.
-Config OK
-[Entrypoint] Starting Auditbeat...
-2026-02-14T15:16:08.483Z	INFO	instance/beat.go:665	Home path: [/usr/share/auditbeat] Config path: [/etc/auditbeat] Data path: [/var/lib/auditbeat] Logs path: [/var/log/auditbeat]
-2026-02-14T15:16:08.498Z	INFO	instance/beat.go:673	Beat ID: 0d2ab5d8-c25f-4e5b-a750-4688aabc6880
-2026-02-14T15:16:08.499Z	INFO	[beat]	instance/beat.go:1014	Beat info	{"system_info": {"beat": {"path": {"config": "/etc/auditbeat", "data": "/var/lib/auditbeat", "home": "/usr/share/auditbeat", "logs": "/var/log/auditbeat"}, "type": "auditbeat", "uuid": "0d2ab5d8-c25f-4e5b-a750-4688aabc6880"}}}
-2026-02-14T15:16:08.499Z	INFO	[beat]	instance/beat.go:1023	Build info	{"system_info": {"build": {"commit": "e127fc31fc6c00fdf8649808f9421d8f8c28b5db", "libbeat": "7.14.0", "time": "2021-07-29T20:51:18.000Z", "version": "7.14.0"}}}
-2026-02-14T15:16:08.499Z	INFO	[beat]	instance/beat.go:1026	Go runtime info	{"system_info": {"go": {"os":"linux","arch":"amd64","max_procs":8,"version":"go1.16.6"}}}
-2026-02-14T15:16:08.500Z	INFO	[beat]	instance/beat.go:1030	Host info	{"system_info": {"host": {"architecture":"x86_64","boot_time":"2026-02-10T13:40:18Z","containerized":false,"name":"12187c686909","ip":["127.0.0.1/8","::1/128","172.25.0.10/16"],"kernel_version":"6.18.9-arch1-2","mac":["0a:54:51:23:7e:89"],"os":{"type":"linux","family":"debian","platform":"ubuntu","name":"Ubuntu","version":"18.04.6 LTS (Bionic Beaver)","major":18,"minor":4,"patch":6,"codename":"bionic"},"timezone":"UTC","timezone_offset_sec":0,"id":"b3df3e335d10415191b2276c3b255163"}}}
-2026-02-14T15:16:08.501Z	INFO	[beat]	instance/beat.go:1059	Process info	{"system_info": {"process": {"capabilities": {"inheritable":null,"permitted":["chown","dac_override","fowner","fsetid","kill","setgid","setuid","setpcap","net_bind_service","net_raw","sys_chroot","mknod","audit_write","audit_control","setfcap","syslog","audit_read"],"effective":["chown","dac_override","fowner","fsetid","kill","setgid","setuid","setpcap","net_bind_service","net_raw","sys_chroot","mknod","audit_write","audit_control","setfcap","syslog","audit_read"],"bounding":["chown","dac_override","fowner","fsetid","kill","setgid","setuid","setpcap","net_bind_service","net_raw","sys_chroot","mknod","audit_write","audit_control","setfcap","syslog","audit_read"],"ambient":null}, "cwd": "/", "exe": "/usr/share/auditbeat/bin/auditbeat", "name": "auditbeat", "pid": 732, "ppid": 731, "seccomp": {"mode":"filter","no_new_privs":false}, "start_time": "2026-02-14T15:16:08.250Z"}}}
-2026-02-14T15:16:08.501Z	INFO	instance/beat.go:309	Setup Beat: auditbeat; Version: 7.14.0
-2026-02-14T15:16:08.501Z	INFO	[file]	fileout/file.go:102	Initialized file output. path=/home/user/app/logs/beats/auditbeat max_size_bytes=10240000 max_backups=7 permissions=-rw-r--r--
-2026-02-14T15:16:08.501Z	INFO	[publisher]	pipeline/module.go:113	Beat name: 12187c686909
-2026-02-14T15:16:08.502Z	WARN	[cfgwarn]	package/package.go:201	BETA: The system/package dataset is beta
-2026-02-14T15:16:08.529Z	WARN	[cfgwarn]	process/process.go:146	BETA: The system/process dataset is beta
-2026-02-14T15:16:08.535Z	WARN	[cfgwarn]	socket/socket_linux.go:124	BETA: The system/socket dataset is beta.
-2026-02-14T15:16:08.546Z	INFO	[socket]	socket/socket_linux.go:259	Setting up system/socket for kernel 6.18.9-arch1-2
-2026-02-14T15:16:08.546Z	WARN	[cfgwarn]	user/user.go:232	BETA: The system/user dataset is beta
-2026-02-14T15:16:08.550Z	WARN	[cfgwarn]	host/host.go:188	BETA: The system/host dataset is beta
-2026-02-14T15:16:08.556Z	WARN	[cfgwarn]	login/login.go:95	BETA: The system/login dataset is beta
-2026-02-14T15:16:08.563Z	ERROR	instance/beat.go:989	Exiting: 1 error: system/socket dataset setup failed: tracefs/debugfs is not mounted or not writeable: 2 errors: stat /sys/kernel/tracing/kprobe_events: no such file or directory; stat /sys/kernel/debug/tracing/kprobe_events: no such file or directory
-Exiting: 1 error: system/socket dataset setup failed: tracefs/debugfs is not mounted or not writeable: 2 errors: stat /sys/kernel/tracing/kprobe_events: no such file or directory; stat /sys/kernel/debug/tracing/kprobe_events: no such file or directory
-   ...fail!
-Auditbeat failed
-[Entrypoint] Starting Application (Apache WSGI)...
-AH00558: apache2: Could not reliably determine the server's fully qualified domain name, using 172.25.0.10. Set the 'ServerName' directive globally to suppress this message
-PWNED_BY_UPLOAD
-PWNED_BY_UPLOAD
-RCE_CONFIRMED
-RCE_CONFIRMED
-uid=1000(user) gid=1000(user) groups=1000(user),27(sudo)
-VULN
-uid=1000(user) gid=1000(user) groups=1000(user),27(sudo)
-VULN
-uid=1000(user) gid=1000(user) groups=1000(user),27(sudo)
-VULN
-uid=1000(user) gid=1000(user) groups=1000(user),27(sudo)
-VULN
