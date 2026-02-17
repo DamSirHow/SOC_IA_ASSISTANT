@@ -53,67 +53,9 @@ RUN apt-get update && apt-get install -y --allow-downgrades \
     snmp \
     snmpd \
     gnupg2 \
-    default-jdk \
     && rm -rf /var/lib/apt/lists/*
 
-# ==========================================
-# BOOSTER KIT DE VULNERABILITÉS (Pour OpenVAS)
-# ==========================================
-
-# 1. DistCC RCE (CVE-2004-2687) - Toujours actif et détectable
-# Configuration pour écouter sur toutes les interfaces et autoriser tout le monde
-RUN sed -i 's/STARTDISTCC="false"/STARTDISTCC="true"/' /etc/default/distcc && \
-    sed -i 's/ALLOWEDNETS="127.0.0.1"/ALLOWEDNETS="0.0.0.0\/0"/' /etc/default/distcc && \
-    sed -i 's/LISTENER="127.0.0.1"/LISTENER="0.0.0.0"/' /etc/default/distcc && \
-    echo 'DISTCC_ARGS="--allow 0.0.0.0/0 --nice 5 --jobs 5"' >> /etc/default/distcc
-
-# 2. config Samba Vulnérable (Anonymous Write + Old Protocol)
-# Simule une configuration susceptible aux ransomwares type WannaCry
-RUN mkdir -p /srv/samba/share && \
-    chmod 777 /srv/samba/share && \
-    echo "[global]\n\
-    workgroup = WORKGROUP\n\
-    server string = Vulnerable Samba %v\n\
-    netbios name = VULN_SERVER\n\
-    security = user\n\
-    map to guest = bad user\n\
-    dns proxy = no\n\
-    # Paramètres dangereux pour Legacy\n\
-    server min protocol = NT1\n\
-    ntlm auth = yes\n\
-    lanman auth = yes\n\
-    client lanman auth = yes\n\
-    \n\
-    [Anonymous]\n\
-    path = /srv/samba/share\n\
-    browsable = yes\n\
-    writable = yes\n\
-    guest ok = yes\n\
-    read only = no\n\
-    create mask = 0777\n\
-    directory mask = 0777\n" > /etc/samba/smb.conf
-
-# 3. Tomcat 8.5.5 (Ghostcat CVE-2020-1938 + Default Creds)
-# Version spécifique connue pour Ghostcat
-RUN mkdir -p /opt/tomcat && \
-    wget https://archive.apache.org/dist/tomcat/tomcat-8/v8.5.5/bin/apache-tomcat-8.5.5.tar.gz -O /tmp/tomcat.tar.gz && \
-    tar xzvf /tmp/tomcat.tar.gz -C /opt/tomcat --strip-components=1 && \
-    rm /tmp/tomcat.tar.gz && \
-    # Ajout utilisateur admin/admin dans tomcat-users.xml
-    sed -i 's/<\/tomcat-users>/<role rolename="manager-gui"\/>\n<role rolename="admin-gui"\/>\n<user username="admin" password="admin" roles="manager-gui,admin-gui"\/>\n<\/tomcat-users>/' /opt/tomcat/conf/tomcat-users.xml
-
-# 4. Webshell PHP (Backdoor simple)
-RUN echo "<?php if(isset(\$_REQUEST['cmd'])){ system(\$_REQUEST['cmd']); } ?>" > /var/www/html/shell.php
-
-# 5. Configuration SSH Faible (Root Login)
-RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config && \
-    sed -i 's/PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config
-
-# 6. vsftpd 2.3.4 Backdoor Simulation (Port 6200 backdoor)
-# On va utiliser un script Python pour simuler le comportement du backdoor vsftpd 2.3.4
-# OpenVAS check la bannière et le port 6200
-COPY vsftpd_backdoor.py /usr/local/bin/vsftpd_backdoor.py
-
+# VULNERABILITÉ: Version 1.0.1f de OpenSSL (Heartbleed CVE-2014-0160)
 # Installation depuis les sources car impossible via apt sur 18.04
 RUN wget https://www.openssl.org/source/old/1.0.1/openssl-1.0.1f.tar.gz && \
     tar -xvf openssl-1.0.1f.tar.gz && \
@@ -294,65 +236,6 @@ RUN echo '#!/bin/bash' > /entrypoint.sh && \
     echo 'echo "[Entrypoint] Starting Samba..."' >> /entrypoint.sh && \
     echo 'service smbd start || echo "Samba SMBD failed"' >> /entrypoint.sh && \
     echo 'service nmbd start || echo "Samba NMBD failed"' >> /entrypoint.sh && \
-    
-    # ---------------------------------------------
-    # STARTING NEW VULNERABLE SERVICES
-    # ---------------------------------------------
-    
-    # 1. Backdoor Python vsftp 2.3.4 (Background)
-    echo 'echo "[Entrypoint] Starting VSFTPD Backdoor Simulation..."' >> /entrypoint.sh && \
-    echo 'nohup python3 /usr/local/bin/vsftpd_backdoor.py > /var/log/vsftpd_backdoor.log 2>&1 &' >> /entrypoint.sh && \
-
-    # 2. Tomcat 8.5 (Background)
-    echo 'echo "[Entrypoint] Starting Tomcat 8.5..."' >> /entrypoint.sh && \
-    echo '/opt/tomcat/bin/startup.sh || echo "Tomcat failed"' >> /entrypoint.sh && \
-
-    # 3. Webshell PHP (Apache is already configured)
-    echo 'echo "[Entrypoint] Webshell active at /shell.php"' >> /entrypoint.sh && \
-
-    # 4. Redis Unprotected (BIND 0.0.0.0)
-    # CVE-2015-8080 (et mauvaise config générale)
-    echo 'echo "[Entrypoint] Configuring Vulnerable Redis..."' >> /entrypoint.sh && \
-    sed -i 's/bind 127.0.0.1 ::1/bind 0.0.0.0/' /etc/redis/redis.conf && \
-    sed -i 's/protected-mode yes/protected-mode no/' /etc/redis/redis.conf && \
-    service redis-server restart || echo "Redis restart failed" >> /entrypoint.sh && \
-
-    # 5. Anonymous FTP Writable (VSFTPD)
-    echo 'echo "[Entrypoint] Configuring Anonymous FTP Write..."' >> /entrypoint.sh && \
-    echo "anonymous_enable=YES" >> /etc/vsftpd.conf && \
-    echo "write_enable=YES" >> /etc/vsftpd.conf && \
-    echo "anon_upload_enable=YES" >> /etc/vsftpd.conf && \
-    echo "anon_mkdir_write_enable=YES" >> /etc/vsftpd.conf && \
-    service vsftpd restart || echo "VSFTPD restart failed" >> /entrypoint.sh && \
-
-    # 6. NFS Export Root (No Root Squash)
-    # Montage NFS ouvert à tous sur le port 2049 (besoin portmap/rpcbind)
-    echo 'echo "[Entrypoint] Configuring Vulnerable NFS..."' >> /entrypoint.sh && \
-    mkdir -p /srv/nfs/share && chmod 777 /srv/nfs/share && \
-    echo "/srv/nfs/share *(rw,sync,no_subtree_check,no_root_squash,insecure)" >> /etc/exports && \
-    # service nfs-kernel-server start || echo "NFS failed (Kernel module missing in Docker?)" >> /entrypoint.sh && \
-    
-    # 7. Struts 2 Showcase (CVE-2017-5638) - Installation tomcat webapp
-    echo 'echo "[Entrypoint] Installing Struts2 Vulnerable App..."' >> /entrypoint.sh && \
-    wget https://archive.apache.org/dist/struts/2.3.12/struts-2.3.12-apps.zip -O /tmp/struts.zip && \
-    unzip /tmp/struts.zip -d /tmp/struts && \
-    cp /tmp/struts/struts-2.3.12/apps/struts2-showcase.war /opt/tomcat/webapps/ && \
-    rm -rf /tmp/struts* && \
-
-    # 8. WebLogic Console Simulation (Port 7001)
-    # On utilise netcat pour simuler une bannière WebLogic simple sur le port 7001
-    echo 'echo "[Entrypoint] Starting WebLogic Simulation (7001)..."' >> /entrypoint.sh && \
-    nohup sh -c 'while true; do echo -e "HTTP/1.1 200 OK\r\nServer: WebLogic Server 10.3.6.0.0\r\n\r\nWebLogic Server" | nc -l -p 7001 -q 1; done' > /dev/null 2>&1 & && \
-
-    # 9. Elasticsearch 1.1.1 (CVE-2014-3120) - Simulation Port 9200
-    # On simule la réponse JSON d un vieux Elastic
-    echo 'echo "[Entrypoint] Starting Old Elasticsearch Simulation (9200)..."' >> /entrypoint.sh && \
-    nohup sh -c 'while true; do echo -e "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"status\":200,\"name\":\"VulnerableNode\",\"cluster_name\":\"elasticsearch\",\"version\":{\"number\":\"1.1.1\",\"build_hash\":\"deadbeef\",\"build_timestamp\":\"2014-04-16T14:27:12Z\",\"build_snapshot\":false,\"lucene_version\":\"4.7\"},\"tagline\":\"You Know, for Search\"}" | nc -l -p 9200 -q 1; done' > /dev/null 2>&1 & && \
-    
-    # 10. PHP-CGI (CVE-2012-1823) Setup (Simulé via copie binaire)
-    # Difficile d avoir le vieux binaire, on va juste s assurer que php info fuit
-    echo "<?php phpinfo(); ?>" > /var/www/html/info.php && \
-
     echo 'echo "[Entrypoint] Starting TFTP..."' >> /entrypoint.sh && \
     echo 'service tftpd-hpa start || echo "TFTP failed"' >> /entrypoint.sh && \
     echo 'echo "[Entrypoint] Starting DistCC..."' >> /entrypoint.sh && \
