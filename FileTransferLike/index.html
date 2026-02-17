@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Transfert de Fichiers Simple</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
     <div class="container">
         <!-- The user info and logout button could be added here dynamically with JS, 
@@ -33,10 +35,11 @@
 
         <!-- ZONE DE TEST POUR LE SCANNER (CACHÉE OU VISIBLE) -->
         <hr>
-        <div class="vuln-test-zone" style="margin-top: 50px; border: 2px dashed red; padding: 20px;">
+
+        <div class="vuln-test-zone" style="display: none; margin-top: 50px; border: 2px dashed red; padding: 20px;">
             <h3>⚠️ Zone de Test de Vulnérabilités (Honeypot ZAP) ⚠️</h3>
             <p>Ces liens existent pour permettre au scanner de découvrir les endpoints vulnérables.</p>
-            
+
             <h4>GET Endpoints (Injections, IDOR, SSRF)</h4>
             <ul>
                 <li><a href="/admin">Admin Panel (Broken Access Control)</a></li>
@@ -67,7 +70,7 @@
                 <input type="text" name="command" value="ls">
                 <button>Test Cmd Inject</button>
             </form>
-            
+
             <!-- Form for XML Injection -->
             <form action="/parse_xml" method="POST">
                 <input type="text" name="xml" value="<root>test</root>">
@@ -99,8 +102,8 @@
                 <button>Test Eval RCE</button>
             </form>
 
-             <!-- Form for Exec RCE -->
-             <form action="/serialize/exec" method="POST">
+            <!-- Form for Exec RCE -->
+            <form action="/serialize/exec" method="POST">
                 <input type="text" name="code" value="print('hack')">
                 <button>Test Exec RCE</button>
             </form>
@@ -109,4 +112,5 @@
     </div>
     <script src="script.js"></script>
 </body>
+
 </html>
